@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Catálogo Peñafiel · Ruta 1371</title>
+<title>Catálogo Peñafiel · Ruta 5105</title>
 <meta name="theme-color" content="#1a8fd6">
 <link rel="manifest" href="catalogo-manifest.json">
 <link rel="icon" href="img/ruta1371.png">
@@ -12,13 +12,16 @@
 <body>
 <header>
   <div class="top">
-    <b>Grupo Peñafiel · Ruta 1371</b>
+    <div><b>Grupo Peñafiel · Ruta 5105</b><span id="clk"></span></div>
     <button id="inst" hidden>📲 Instalar</button>
     <button id="bell">🔔 Avisos</button>
   </div>
-  <input id="q" type="search" placeholder="Buscar producto o marca">
+  <input id="q" type="search" placeholder="Buscar producto o marca" autocomplete="off">
 </header>
+<section class="ban" id="ban" aria-label="Productos tendencia"></section>
+<h2 class="pick">Escoge tu marca</h2>
 <nav class="chips" id="chips"></nav>
+<div id="rep" hidden></div>
 <main id="main"><p class="sm" style="padding:24px">Cargando catálogo…</p></main>
 <footer>Emojis animados: Google Noto Emoji (CC BY 4.0)</footer>
 <button id="bar" hidden></button>
