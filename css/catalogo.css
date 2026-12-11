@@ -59,8 +59,24 @@ footer{font-size:11px;color:var(--mu);text-align:center;padding:16px}
 .sug{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.sug .card{flex:none;width:170px}
 .ban{gap:8px;padding:8px 12px;scroll-snap-type:x proximity}
 .ban img{width:auto;height:240px;aspect-ratio:auto;border-radius:10px;scroll-snap-align:start}
-.ban img{height:300px}
 h2.big{text-align:center;font-size:22px;font-weight:800;margin:16px 12px 6px}
 .bh{display:flex;align-items:center;gap:14px;margin:20px 12px 10px;padding:10px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 3px #0a2a4a1f}
 .bh img{height:56px;max-width:38%;object-fit:contain}
 .bh span{flex:1;font-size:17px;font-weight:700;line-height:1.25;color:var(--az2)}
+.ban img{height:300px}
+body{padding-bottom:84px}#bar{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid #dbe4ec;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;position:relative;border:0;background:none;height:60px;font-size:28px;display:flex;align-items:center;justify-content:center}
+#nav img{height:36px;max-width:75%;object-fit:contain}
+#cb{position:absolute;top:6px;left:calc(50% + 8px);background:#e53935;color:#fff;font:700 11px/1 system-ui;border-radius:10px;padding:3px 6px}
+.tc{margin:12px;background:linear-gradient(135deg,#ffd23f,#ffb300);border-radius:14px;padding:12px}
+.tc b{display:block;font-size:17px;margin-bottom:8px}
+.tv{background:#fff;border-radius:10px;height:150px;overflow:hidden}
+.tk{transition:transform .6s ease}
+.ts{height:150px;display:flex;align-items:center;gap:10px;padding:10px}
+.ts img{width:130px;height:130px;object-fit:contain}.ts span{font-size:14px;font-weight:700}.ts small{font-weight:500;color:var(--mu)}
+.sk{height:250px;border-radius:10px;background:linear-gradient(100deg,#e3ebf2 30%,#f8fbfd 50%,#e3ebf2 70%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.an{animation:rise .5s both;animation-delay:calc(var(--d,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){.an,.sk{animation:none}}
