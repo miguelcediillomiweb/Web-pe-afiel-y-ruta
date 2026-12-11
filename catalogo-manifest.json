@@ -1,0 +1,12 @@
+{
+  "name": "Catálogo Peñafiel · Ruta 1371",
+  "short_name": "Ruta 1371",
+  "start_url": "./catalogo.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f6fa",
+  "theme_color": "#1a8fd6",
+  "icons": [
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
