@@ -8,22 +8,24 @@ const csv=t=>{const r=[];let f='',w=[],o=0;for(let i=0;i<t.length;i++){const c=t
 const load=async n=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(n)}`);const [h,...rows]=csv(await r.text());return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||'').trim()]))).filter(o=>Object.values(o).some(v=>v))};
 const EJ=[[/ENERG|RB |VENOM/,'⚡'],[/AGUA|MINERAL|SELTZER|PUREZZA|SIFON/,'💧'],[/CLAMATO/,'🍅'],[/LIMON/,'🍋'],[/NARANJ|MANDARIN|CRUSH|TORONJ/,'🍊'],[/FRES/,'🍓'],[/MANZ/,'🍎'],[/PIÑ/,'🍍'],[/MANG/,'🥭'],[/ARAND|SANGRIA|DARKBERRY|FRUTOS/,'🍇'],[/COCO/,'🥥'],[/PEPINO/,'🥒'],[/DURAZNO/,'🍑'],[/CHERRY/,'🍒'],[/SNAPPLE/,'🍹'],[/SCHWEPPES|GINGER|TONICA|QUINA|MOCKTAIL/,'🍸']];
 const ej=p=>{const t=p.Producto.toUpperCase();return (EJ.find(e=>e[0].test(t))||[0,'🥤'])[1]};
-let P=[],L={},S={},cart={},marca='';
+let P=[],L={},S={},cart={},marca='',A=1,ti=0;
 const hd=m=>L[m]?`<div class="bh"><img src="${C.carpetaLogos+encodeURI(L[m])}" alt="${m}"><span>${S[m]||m}</span></div>`:`<h2>${m}</h2>`;
 const tot=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*P[i].caja,0);
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const stp=(i,n)=>`<button data-d="${i}">−</button><b>${n} ${n>1?'cajas':'caja'}</b><button data-u="${i}">+</button>`;
-const card=p=>{const n=cart[p.i];return `<div class="card">${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>${$$(p.caja)}</b></div>${p.pub?`<div class="bx pb"><small>🏪 Precio público</small><b>${$$(p.pub)}</b></div>`:''}</div><div class="sm">${p.Piezas_Caja} piezas · ${p.Presentacion}</div>${n?`<div class="st">${stp(p.i,n)}</div>`:`<button class="btn" data-a="${p.i}">Agregar</button>`}</div>`};
+const tc=T=>`<div class="tc" id="tc"><b>🔥 Productos tendencia</b><div class="tv"><div class="tk" id="tk">${T.slice(0,8).concat(T[0]).map(p=>`<div class="ts"><img src="${C.carpetaProductos+encodeURI(p.Imagen)}" alt=""><span>${p.Producto}<br><small>${$$(p.caja)} por caja</small></span></div>`).join('')}</div></div></div>`;
+const card=(p,k)=>{const n=cart[p.i];return `<div class="card${A?' an':''}" style="--d:${Math.min(k||0,10)}">${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>${$$(p.caja)}</b></div>${p.pub?`<div class="bx pb"><small>🏪 Precio público</small><b>${$$(p.pub)}</b></div>`:''}</div><div class="sm">${p.Piezas_Caja} piezas · ${p.Presentacion}</div>${n?`<div class="st">${stp(p.i,n)}</div>`:`<button class="btn" data-a="${p.i}">Agregar</button>`}</div>`};
 function draw(){
  const F=P.filter(p=>!marca||p.Marca==marca),T=marca?[]:F.filter(p=>p.tend);let h='';
+ if(T.length)h+=tc(T);
  if(T.length)h+=`<section class="tend" id="tend"><h2>🔥 Productos tendencia</h2><div class="row">${T.map(card).join('')}</div></section>`;
  const g={};F.forEach(p=>(g[p.Marca]=g[p.Marca]||[]).push(p));
  for(const m in g)h+=`${hd(m)}<div class="grid">${g[m].map(card).join('')}</div>`;
  $('#main').innerHTML=h;
- const b=$('#bar'),n=cnt();b.hidden=!n;b.innerHTML=`<span>🛒 ${n} ${n>1?'cajas':'caja'}</span><span>${$$(tot())}</span>`;
+ const n=cnt(),cb=$('#cb');cb.hidden=!n;cb.textContent=n;A=0;ti=0;
  if($('#ov').classList.contains('on'))list();
 }
-function list(){const k=Object.keys(cart);if(!k.length)return ov(0);
+function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML='<h2>🛒 Tu carrito está vacío</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>';return}
  const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,4);
  $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><b>${$$(cart[i]*P[i].caja)}</b></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">${S.map(card).join('')}</div>`:'')+`<p style="font-size:18px;font-weight:800;margin:12px 0">Total ${$$(tot())}</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`}
 const ov=x=>$('#ov').classList.toggle('on',!!x);
@@ -38,11 +40,11 @@ function send(){
 function rep(){let u;try{u=JSON.parse(localStorage.getItem('ult'))}catch(e){}const r=$('#rep');const n=u?P.filter(p=>u[p.Producto]).length:0;r.hidden=!n;if(n)r.innerHTML='<button class="btn" data-r="1">🔁 Repetir mi último pedido</button>'}
 document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
- if(e.target.closest('.ban')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
+ if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='go')return send();if(b.id=='bar'){list();return ov(1)}
+ if(b.id=='go')return send();if(d.n=='c'){list();return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
  if(d.r){const u=JSON.parse(localStorage.getItem('ult'));P.forEach(p=>{if(u[p.Producto])cart[p.i]=u[p.Producto]});draw();return ov(1),list()}
- if(d.m!=null){marca=d.m;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
+ if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
  if(d.a!=null){cart[d.a]=1;boom(b)}else if(d.u!=null){cart[d.u]++;boom(b)}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
  draw()});
 Promise.all([load(C.hojaProductos||'Productos'),load(C.hojaMarcas||'Marcas')]).then(([p,m])=>{
@@ -53,6 +55,7 @@ Promise.all([load(C.hojaProductos||'Productos'),load(C.hojaMarcas||'Marcas')]).t
 const ch=$('#chips');let pos=0,pz=0,tm;
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz){pos+=.5;const h=ch.scrollWidth/2;if(h&&pos>=h)pos-=h;ch.scrollLeft=pos}requestAnimationFrame(go)})()}
 ['touchstart','pointerdown','wheel'].forEach(e=>ch.addEventListener(e,()=>{pz=1;clearTimeout(tm);tm=setTimeout(()=>{pos=ch.scrollLeft;pz=0},3000)},{passive:true}));
+setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
 const base=location.pathname.replace(/[^/]*$/,'');
