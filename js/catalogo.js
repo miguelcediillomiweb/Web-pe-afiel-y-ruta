@@ -1,53 +1,53 @@
 (()=>{
 const C=Object.assign({carpetaProductos:'img/productos/',carpetaLogos:'img/logos/',carpetaAnuncios:'img/tendencia/',anuncios:[],oneSignalAppId:'be4c83ad-bd74-4fd8-ab1c-4a7934467afe'},window.CONFIG||{});
-C.anuncios=C.bannersCatalogo||[1,2,3,4,5].map(n=>\`tendencia \${n}.jpg\`);
+C.anuncios=C.bannersCatalogo||[1,2,3,4,5].map(n=>`tendencia ${n}.jpg`);
 const FIN=new Date(C.tendenciaFin||'2027-12-31T23:59:59').getTime();
 const $=s=>document.querySelector(s);
 const $$=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=s=>parseFloat(String(s||'').replace(/[^0-9.]/g,''))||0;
 const csv=t=>{const r=[];let f='',w=[],o=0;for(let i=0;i<t.length;i++){const c=t[i];if(o){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else o=0}else f+=c}else if(c=='"')o=1;else if(c==','){w.push(f);f=''}else if(c=='\n'){w.push(f);r.push(w);w=[];f=''}else if(c!='\r')f+=c}w.push(f);r.push(w);return r};
-const load=async n=>{const r=await fetch(\`https://docs.google.com/spreadsheets/d/\${C.sheetId}/gviz/tq?tqx=out:csv&sheet=\${encodeURIComponent(n)}\`);const [h,...rows]=csv(await r.text());return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||'').trim()]))).filter(o=>Object.values(o).some(v=>v))};
+const load=async n=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(n)}`);const [h,...rows]=csv(await r.text());return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||'').trim()]))).filter(o=>Object.values(o).some(v=>v))};
 const EJ=[[/ENERG|RB |VENOM/,'⚡'],[/AGUA|MINERAL|SELTZER|PUREZZA|SIFON/,'💧'],[/CLAMATO/,'🍅'],[/LIMON/,'🍋'],[/NARANJ|MANDARIN|CRUSH|TORONJ/,'🍊'],[/FRES/,'🍓'],[/MANZ/,'🍎'],[/PIÑ/,'🍍'],[/MANG/,'🥭'],[/ARAND|SANGRIA|DARKBERRY|FRUTOS/,'🍇'],[/COCO/,'🥥'],[/PEPINO/,'🥒'],[/DURAZNO/,'🍑'],[/CHERRY/,'🍒'],[/SNAPPLE/,'🍹'],[/SCHWEPPES|GINGER|TONICA|QUINA|MOCKTAIL/,'🍸']];
 const ej=p=>{const t=p.Producto.toUpperCase();return (EJ.find(e=>e[0].test(t))||[0,'🥤'])[1]};
 let P=[],L={},S={},cart={},marca='',A=1,ti=0;
-const msn=a=>\`<div class="mas">\${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>\`;
+const msn=a=>`<div class="mas">${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>`;
 const K={};
 function paint(){document.querySelectorAll('.bs').forEach(s=>{const m=s.dataset.m;if(K[m])return s.style.setProperty('--c',K[m]);if(!L[m])return;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data,B={};for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<128)continue;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mn>215||mx-mn<40)continue;const q=Math.round(Math.atan2(1.732*(g-b),2*r-g-b)/1.0472+6)%6,e=B[q]=B[q]||[0,0,0,0];e[0]+=r;e[1]+=g;e[2]+=b;e[3]++}const t=Object.values(B).sort((a,b)=>b[3]-a[3])[0];if(t){K[m]=[0,1,2].map(i=>Math.round(t[i]/t[3])).join(',');document.querySelectorAll('.bs').forEach(z=>z.dataset.m==m&&z.style.setProperty('--c',K[m]))}}catch(e){}};im.src=C.carpetaLogos+encodeURI(L[m])})}
-const hd=m=>L[m]?\`<div class="bh"><img src="\${C.carpetaLogos+encodeURI(L[m])}" alt="\${m}"><span>\${S[m]||m}</span></div>\`:\`<h2>\${m}</h2>\`;
+const hd=m=>L[m]?`<div class="bh"><img src="${C.carpetaLogos+encodeURI(L[m])}" alt="${m}"><span>${S[m]||m}</span></div>`:`<h2>${m}</h2>`;
 const tot=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*P[i].caja,0);
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-const stp=(i,n)=>\`<button data-d="\${i}">−</button><b>\${n} \${n>1?'cajas':'caja'}</b><button data-u="\${i}">+</button>\`;
-const tc=T=>\`<div class="tc" id="tc"><div class="th"><b>🔥 Productos tendencia</b><span id="cd"></span></div><div class="tv"><div class="tk" id="tk">\${T.slice(0,8).concat(T[0]).map(p=>\`<div class="ts"><img src="\${C.carpetaProductos+encodeURI(p.Imagen)}" alt=""><span>\${p.Producto}<br><small>\${$$(p.caja)} por caja</small></span></div>\`).join('')}</div></div></div>\`;
-const card=(p,k,w)=>{const n=cart[p.i];return \`<div class="card\${A?' an':''}\${w===true?' wide':''}" style="--d:\${Math.min(k||0,10)}">\${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="\${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>\${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>\${$$(p.caja)}</b></div>\${p.pub?\`<div class="bx pb"><small>🏪 Precio público</small><b>\${$$(p.pub)}</b></div>\`:''}</div><div class="sm">\${p.Piezas_Caja} piezas · \${p.Presentacion}</div>\${n?\`<div class="st">\${stp(p.i,n)}</div>\`:\`<button class="btn" data-a="\${p.i}"><span class="bt">Agregar</span><i class="sp"></i></button>\`}</div>\`};
+const stp=(i,n)=>`<button data-d="${i}">−</button><b>${n} ${n>1?'cajas':'caja'}</b><button data-u="${i}">+</button>`;
+const tc=T=>`<div class="tc" id="tc"><div class="th"><b>🔥 Productos tendencia</b><span id="cd"></span></div><div class="tv"><div class="tk" id="tk">${T.slice(0,8).concat(T[0]).map(p=>`<div class="ts"><img src="${C.carpetaProductos+encodeURI(p.Imagen)}" alt=""><span>${p.Producto}<br><small>${$$(p.caja)} por caja</small></span></div>`).join('')}</div></div></div>`;
+const card=(p,k,w)=>{const n=cart[p.i];return `<div class="card${A?' an':''}${w===true?' wide':''}" style="--d:${Math.min(k||0,10)}">${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>${$$(p.caja)}</b></div>${p.pub?`<div class="bx pb"><small>🏪 Precio público</small><b>${$$(p.pub)}</b></div>`:''}</div><div class="sm">${p.Piezas_Caja} piezas · ${p.Presentacion}</div>${n?`<div class="st">${stp(p.i,n)}</div>`:`<button class="btn" data-a="${p.i}"><span class="bt">Agregar</span><i class="sp"></i></button>`}</div>`};
 function draw(){
  const F=P.filter(p=>!marca||p.Marca==marca),T=marca?[]:F.filter(p=>p.tend);let h='';
  if(T.length&&FIN>Date.now())h+=tc(T);
- if(T.length)h+=\`<section class="tend" id="tend"><h2>🔥 Productos tendencia</h2><div class="row">\${T.map(card).join('')}</div></section>\`;
+ if(T.length)h+=`<section class="tend" id="tend"><h2>🔥 Productos tendencia</h2><div class="row">${T.map(card).join('')}</div></section>`;
  const g={};F.forEach(p=>(g[p.Marca]=g[p.Marca]||[]).push(p));
- for(const m in g)h+=\`<section class="bs" data-m="\${m}">\${hd(m)}\${msn(g[m])}</section>\`;
+ for(const m in g)h+=`<section class="bs" data-m="${m}">${hd(m)}${msn(g[m])}</section>`;
  $('#main').innerHTML=h;paint();
  const n=cnt(),cb=$('#cb');cb.hidden=!n;cb.textContent=n;A=0;ti=0;
  if($('#ov').style.display=='flex')list();
 }
 function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML='<h2>🛒 Tu carrito está vacío</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>';return}
  const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,4);
- $('#sh').innerHTML=\`<h2>🛒 Tu pedido</h2>\`+k.map(i=>\`<div class="it"><span>\${ej(P[i])} \${P[i].Producto}<br><small>\${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">\${stp(i,cart[i])}</div></div>\`).join('')+(S.length?\`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">\${S.map(card).join('')}</div>\`:'')+\`<p class="sm" style="margin:12px 0">⏳ El total de tu pedido se confirma por WhatsApp.</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>\`}
+ $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ El total de tu pedido se confirma por WhatsApp.</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`}
 const ov=x=>{$('#ov').style.display=x?'flex':'none'};
 function boom(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='pa';s.textContent='🎉';s.style.left=r.left+r.width/2-10+'px';s.style.top=r.top+'px';s.style.setProperty('--x',(Math.random()*120-60)+'px');s.style.setProperty('--y',-(40+Math.random()*70)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
 function send(){
  const k=Object.keys(cart),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
- const m=\`📦 *Pedido · Ruta 5105*\n🗓️ \${f}\n\n\${k.map(i=>\`\${ej(P[i])} \${cart[i]} \${cart[i]>1?'cajas':'caja'} · \${P[i].Producto}\`).join('\n')}\n\n📦 *Total de cajas: \${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias! 🙌\`;
+ const m=`📦 *Pedido · Ruta 5105*\n🗓️ ${f}\n\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto}`).join('\n')}\n\n📦 *Total de cajas: ${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias! 🙌`;
  try{localStorage.setItem('ult',JSON.stringify(Object.fromEntries(k.map(i=>[P[i].Producto,cart[i]]))))}catch(e){}
- const u=\`https://wa.me/\${C.whatsapp}?text=\${encodeURIComponent(m)}\`,o=$('#ok');
+ const u=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(m)}`,o=$('#ok');
  o.innerHTML='<span style="font-size:96px">✅</span><span>¡Pedido listo!</span>';o.style.display='flex';
  setTimeout(()=>{cart={};o.style.display='none';ov(0);draw();rep();location.href=u},1800)}
 function rep(){let u;try{u=JSON.parse(localStorage.getItem('ult'))}catch(e){}const r=$('#rep');const n=u?P.filter(p=>u[p.Producto]).length:0;r.hidden=!n;if(n)r.innerHTML='<button class="btn" data-r="1">🔁 Repetir mi último pedido</button>'}
 document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
  if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
- if(e.target.closest('#bub'))return void(location.href=\`https://wa.me/\${C.whatsapp}?text=\${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}\`);
+ if(e.target.closest('#bub'))return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=\`https://wa.me/\${C.whatsapp}?text=\${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}\`);if(d.n)return;
+ if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
  if(d.r){const u=JSON.parse(localStorage.getItem('ult'));P.forEach(p=>{if(u[p.Producto])cart[p.i]=u[p.Producto]});draw();return ov(1),list()}
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
  if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;draw()},1400)}else if(d.u!=null){cart[d.u]++}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
@@ -55,15 +55,15 @@ document.addEventListener('click',e=>{
 Promise.all([load(C.hojaProductos||'Productos'),load(C.hojaMarcas||'Marcas')]).then(([p,m])=>{
  m.forEach(x=>{L[x.Marca]=L[x.Marca]||x.Logo;S[x.Marca]=S[x.Marca]||x.Eslogan});
  P=p.filter(x=>x.Producto&&num(x.Precio_Caja)>0&&!/^no$/i.test(x.Disponible||'')).map((x,i)=>({...x,i,caja:num(x.Precio_Caja),pub:num(x.Precio_Publico),tend:/^(s[ií]|x|1|true)$/i.test(x.Tendencia||'')}));
- const ms=[...new Set(P.map(x=>x.Marca))],one=\`<button class="chip on" data-m="">Todas</button>\`+ms.map(x=>\`<button class="chip" data-m="\${x}">\${L[x]?\`<img src="\${C.carpetaLogos+encodeURI(L[x])}" alt="">\`:''}\${x}</button>\`).join('');
+ const ms=[...new Set(P.map(x=>x.Marca))],one=`<button class="chip on" data-m="">Todas</button>`+ms.map(x=>`<button class="chip" data-m="${x}">${L[x]?`<img src="${C.carpetaLogos+encodeURI(L[x])}" alt="">`:''}${x}</button>`).join('');
  $('#chips').innerHTML=one+one;draw();rep()}).catch(()=>{$('#main').innerHTML='<p class="sm" style="padding:24px">No se pudo cargar el catálogo. Revisa tu conexión e intenta de nuevo.</p>'});
 const ch=$('#chips');let pos=0,pz=0,tm;
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz){pos+=.5;const h=ch.scrollWidth/2;if(h&&pos>=h)pos-=h;ch.scrollLeft=pos}requestAnimationFrame(go)})()}
 ['touchstart','pointerdown','wheel'].forEach(e=>ch.addEventListener(e,()=>{pz=1;clearTimeout(tm);tm=setTimeout(()=>{pos=ch.scrollLeft;pz=0},3000)},{passive:true}));
-setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=\`translateY(-\${ti*150}px)\`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
-setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=\`\${d?\`<i>\${d}d</i>\`:''}<i>\${p(Math.floor(s%86400/3600))}</i>:<i>\${p(Math.floor(s%3600/60))}</i>:<i>\${p(s%60)}</i>\`},1000);
-const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>\`<img src="\${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">\`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
-const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=\`<span class="em \${c}">\${e}</span><b>¡Bienvenidos!</b><span>\${t}</span>\`};gr();setInterval(gr,60000);
+setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
+setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=`${d?`<i>${d}d</i>`:''}<i>${p(Math.floor(s%86400/3600))}</i>:<i>${p(Math.floor(s%3600/60))}</i>:<i>${p(s%60)}</i>`},1000);
+const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
+const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡Bienvenidos!</b><span>${t}</span>`};gr();setInterval(gr,60000);
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
 let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.hidden=false;setTimeout(()=>b.hidden=true,7000)};
 setTimeout(bub,60000);addEventListener('scroll',()=>{if(!bs&&innerHeight+scrollY>=document.body.scrollHeight-40)bub()},{passive:true});
