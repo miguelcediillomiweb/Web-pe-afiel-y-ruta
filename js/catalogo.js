@@ -74,7 +74,7 @@ setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now(
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
 const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡${t}${biz?`, ${esc(biz)}`:''}!</b>`};gr();setInterval(gr,60000);
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
-let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.innerHTML=biz?`¿Tienes dudas, ${esc(biz)}? No dudes en escribirme 💬`:'¿Tienes dudas? No dudes en escribirme 💬';b.hidden=false;setTimeout(()=>b.hidden=true,7000)};
+let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.innerHTML=`<img class="robotcito" src="img/robot%20red%20bull.webp" alt="Robotcito"><span>${biz?`¿Tienes dudas, ${esc(biz)}? No dudes en escribirme 💬`:'¿Tienes dudas? No dudes en escribirme 💬'}</span>`;b.hidden=false;setTimeout(()=>b.hidden=true,7000)};
 setTimeout(bub,60000);addEventListener('scroll',()=>{if(!bs&&innerHeight+scrollY>=document.body.scrollHeight-40)bub()},{passive:true});
 const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
