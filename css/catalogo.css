@@ -116,7 +116,7 @@ header{position:static;padding:14px 12px 12px;text-align:center}
 @media(prefers-reduced-motion:reduce){.em{animation:none!important}}
 body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif}
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.bs{--c:26,143,214;margin-bottom:6px}
+.bs{--c:125,125,125;margin-bottom:6px}
 .bh{position:relative;background:linear-gradient(135deg,rgba(var(--c),.2),#fff 75%);box-shadow:0 0 16px rgba(var(--c),.22)}
 .bh::before{content:'';position:absolute;inset:0;border-radius:12px;padding:2px;background:conic-gradient(from var(--a),transparent 0 55%,rgba(var(--c),.85) 80%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:led 4s linear infinite;pointer-events:none}
 @keyframes led{to{--a:360deg}}
@@ -186,3 +186,10 @@ body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-seri
 .tc .counter-wrap{width:100%;display:flex;align-items:flex-start;justify-content:flex-start}
 .tc #cd{display:flex;flex-wrap:wrap;gap:4px}
 .tc #cd i{font-size:14px;padding:4px 6px}
+
+/* Cada marca toma su propio color dominante del logotipo */
+.chip{border-color:rgba(var(--c,125,125,125),.48)!important;background:linear-gradient(125deg,rgba(var(--c,125,125,125),.30),rgba(var(--c,125,125,125),.10) 58%,#fff 100%)!important;box-shadow:0 3px 9px rgba(var(--c,125,125,125),.18)!important}
+.chip.on{border-color:rgba(var(--c,125,125,125),.9)!important;background:linear-gradient(125deg,rgba(var(--c,125,125,125),.52),rgba(var(--c,125,125,125),.22) 62%,#fff 100%)!important;box-shadow:0 4px 12px rgba(var(--c,125,125,125),.28)!important}
+.bs .bh{background:linear-gradient(125deg,rgba(var(--c,125,125,125),.28),#fff 76%)!important;box-shadow:0 0 16px rgba(var(--c,125,125,125),.28)!important}
+.bs .bh::before{background:conic-gradient(from var(--a),transparent 0 48%,rgba(var(--c,125,125,125),.95) 78%,transparent)!important}
+.bs .card{background:linear-gradient(155deg,rgba(var(--c,125,125,125),.20),#fff 68%)!important;border:1px solid rgba(var(--c,125,125,125),.38)!important;box-shadow:0 2px 8px rgba(var(--c,125,125,125),.12)!important}
