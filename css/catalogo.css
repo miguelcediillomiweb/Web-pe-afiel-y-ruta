@@ -124,3 +124,6 @@ header{position:static;padding:14px 12px 12px;text-align:center}
 #bub{position:fixed;right:8px;bottom:78px;z-index:7;max-width:220px;background:#fff;border:2px solid var(--az);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;box-shadow:0 4px 14px #0003;animation:rise .4s both}
 #bub[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.em{animation:none!important}}
+
+/* Accesibilidad del encabezado y botones */
+.act button:focus-visible{outline:2px solid #fff;outline-offset:3px}
