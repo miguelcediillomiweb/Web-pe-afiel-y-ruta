@@ -9,7 +9,18 @@ const csv=t=>{const r=[];let f='',w=[],o=0;for(let i=0;i<t.length;i++){const c=t
 const load=async n=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(n)}`);const [h,...rows]=csv(await r.text());return rows.map(x=>Object.fromEntries(h.map((k,i)=>[k.trim(),(x[i]||'').trim()]))).filter(o=>Object.values(o).some(v=>v))};
 const EJ=[[/ENERG|RB |VENOM/,'⚡'],[/AGUA|MINERAL|SELTZER|PUREZZA|SIFON/,'💧'],[/CLAMATO/,'🍅'],[/LIMON/,'🍋'],[/NARANJ|MANDARIN|CRUSH|TORONJ/,'🍊'],[/FRES/,'🍓'],[/MANZ/,'🍎'],[/PIÑ/,'🍍'],[/MANG/,'🥭'],[/ARAND|SANGRIA|DARKBERRY|FRUTOS/,'🍇'],[/COCO/,'🥥'],[/PEPINO/,'🥒'],[/DURAZNO/,'🍑'],[/CHERRY/,'🍒'],[/SNAPPLE/,'🍹'],[/SCHWEPPES|GINGER|TONICA|QUINA|MOCKTAIL/,'🍸']];
 const ej=p=>{const t=p.Producto.toUpperCase();return (EJ.find(e=>e[0].test(t))||[0,'🥤'])[1]};
-let P=[],L={},S={},cart={},marca='',A=1,ti=0;
+let P=[],L={},S={},cart={},marca='',A=1,ti=0,biz='',sugTimer=null;
+const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+try{biz=localStorage.getItem('ruta5105_negocio')||''}catch(e){}
+function welcome(){
+ const w=document.createElement('div');w.id='welcome';w.innerHTML=`<div class="welcome-card"><div class="welcome-logo">🥤</div><div class="welcome-loading"><i></i><i></i><i></i></div><h2>Preparando tu catálogo</h2><p>Grupo Peñafiel · Ruta 5105</p><div class="welcome-form" hidden><h2>¡Hola! 👋</h2><p>Para atenderte mejor, dime de qué negocio nos visitas.</p><input id="businessName" maxlength="60" autocomplete="organization" placeholder="Nombre de tu negocio"><button id="saveBusiness">Entrar al catálogo</button><small>Tu nombre quedará guardado en este dispositivo.</small></div></div>`;document.body.appendChild(w);
+ const form=w.querySelector('.welcome-form'),loading=w.querySelector('.welcome-loading');
+ if(biz){setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.remove(),450)},900)}else{setTimeout(()=>{loading.hidden=true;w.querySelector('.welcome-card>h2').hidden=true;w.querySelector('.welcome-card>p').hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},900)}
+ w.addEventListener('click',e=>{if(e.target.id==='saveBusiness'){const v=w.querySelector('#businessName').value.trim();if(!v){w.querySelector('#businessName').focus();return}biz=v;try{localStorage.setItem('ruta5105_negocio',biz)}catch(e){};w.classList.add('out');setTimeout(()=>{w.remove();gr()},450)} });
+ w.querySelector('#businessName').addEventListener('keydown',e=>{if(e.key==='Enter')w.querySelector('#saveBusiness').click()});
+}
+welcome();
+const changeBiz=document.createElement('button');changeBiz.type='button';changeBiz.id='changeBusiness';changeBiz.textContent='Cambiar negocio';changeBiz.onclick=()=>{const v=prompt('¿Cuál es el nombre de tu negocio?',biz);if(v&&v.trim()){biz=v.trim().slice(0,60);try{localStorage.setItem('ruta5105_negocio',biz)}catch(e){}gr();}};document.querySelector('.sub').after(changeBiz);
 const msn=a=>`<div class="mas">${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>`;
 const K={};
 function paint(){document.querySelectorAll('.bs').forEach(s=>{const m=s.dataset.m;if(K[m])return s.style.setProperty('--c',K[m]);if(!L[m])return;const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data,B={};for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(d[i+3]<128)continue;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mn>215||mx-mn<40)continue;const q=Math.round(Math.atan2(1.732*(g-b),2*r-g-b)/1.0472+6)%6,e=B[q]=B[q]||[0,0,0,0];e[0]+=r;e[1]+=g;e[2]+=b;e[3]++}const t=Object.values(B).sort((a,b)=>b[3]-a[3])[0];if(t){K[m]=[0,1,2].map(i=>Math.round(t[i]/t[3])).join(',');document.querySelectorAll('.bs').forEach(z=>z.dataset.m==m&&z.style.setProperty('--c',K[m]))}}catch(e){}};im.src=C.carpetaLogos+encodeURI(L[m])})}
@@ -30,13 +41,15 @@ function draw(){
  if($('#ov').style.display=='flex')list();
 }
 function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML='<h2>🛒 Tu carrito está vacío</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>';return}
- const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,4);
- $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ El total de tu pedido se confirma por WhatsApp.</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`}
+ const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,10);
+ $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 class="sug-title">🔥 Agrega a tu pedido</h2><div class="sug" id="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ ${biz?`Tu pedido para <b>${esc(biz)}</b> se confirma por WhatsApp.`:'El total de tu pedido se confirma por WhatsApp.'}</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`;
+ if(sugTimer)clearInterval(sugTimer);const rail=$('#sug');if(rail&&S.length>1){sugTimer=setInterval(()=>{const step=(rail.querySelector('.card')?.getBoundingClientRect().width||rail.clientWidth)+10;const end=rail.scrollWidth-rail.clientWidth-4;if(rail.scrollLeft>=end)rail.scrollTo({left:0,behavior:'smooth'});else rail.scrollBy({left:step,behavior:'smooth'})},3200)}
+}
 const ov=x=>{$('#ov').style.display=x?'flex':'none'};
 function boom(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='pa';s.textContent='🎉';s.style.left=r.left+r.width/2-10+'px';s.style.top=r.top+'px';s.style.setProperty('--x',(Math.random()*120-60)+'px');s.style.setProperty('--y',-(40+Math.random()*70)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
 function send(){
  const k=Object.keys(cart),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
- const m=`📦 *Pedido · Ruta 5105*\n🗓️ ${f}\n\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto}`).join('\n')}\n\n📦 *Total de cajas: ${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias! 🙌`;
+ const m=`📦 *Pedido · Ruta 5105*\n🏪 *Negocio: ${biz||'Cliente'}*\n🗓️ ${f}\n\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto}`).join('\n')}\n\n📦 *Total de cajas: ${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias, ${biz||'por tu preferencia'}! 🙌`;
  try{localStorage.setItem('ult',JSON.stringify(Object.fromEntries(k.map(i=>[P[i].Producto,cart[i]]))))}catch(e){}
  const u=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(m)}`,o=$('#ok');
  o.innerHTML='<span style="font-size:96px">✅</span><span>¡Pedido listo!</span>';o.style.display='flex';
@@ -45,9 +58,9 @@ function rep(){let u;try{u=JSON.parse(localStorage.getItem('ult'))}catch(e){}con
 document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
  if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
- if(e.target.closest('#bub'))return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);
+ if(e.target.closest('#bub'))return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
+ if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);if(d.n)return;
  if(d.r){const u=JSON.parse(localStorage.getItem('ult'));P.forEach(p=>{if(u[p.Producto])cart[p.i]=u[p.Producto]});draw();return ov(1),list()}
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
  if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;draw()},1400)}else if(d.u!=null){cart[d.u]++}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
@@ -63,9 +76,9 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz
 setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
 setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=`${d?`<i>${d}d</i>`:''}<i>${p(Math.floor(s%86400/3600))}</i>:<i>${p(Math.floor(s%3600/60))}</i>:<i>${p(s%60)}</i>`},1000);
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
-const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡Bienvenidos!</b><span>${t}</span>`};gr();setInterval(gr,60000);
+const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡${t}${biz?`, ${esc(biz)}`:''}!</b><span>Catálogo de productos · Ruta 5105</span>`};gr();setInterval(gr,60000);
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
-let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.hidden=false;setTimeout(()=>b.hidden=true,7000)};
+let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.innerHTML=biz?`¿Tienes dudas, ${esc(biz)}? No dudes en escribirme 💬`:'¿Tienes dudas? No dudes en escribirme 💬';b.hidden=false;setTimeout(()=>b.hidden=true,7000)};
 setTimeout(bub,60000);addEventListener('scroll',()=>{if(!bs&&innerHeight+scrollY>=document.body.scrollHeight-40)bub()},{passive:true});
 const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
