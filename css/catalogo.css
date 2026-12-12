@@ -131,3 +131,22 @@ body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-seri
 .mas .card.wide .f{aspect-ratio:1}.mas .card.wide .btn,.mas .card.wide .st{margin-top:8px}
 .mas>div:nth-child(2){margin-top:0}
 .card.wide{align-items:start}.card.wide .f{align-self:center}
+/* Bienvenida y personalización del negocio */
+#welcome{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#0878b8,#1a8fd6 55%,#65c7ed);display:flex;align-items:center;justify-content:center;padding:22px;opacity:1;transition:opacity .4s}
+#welcome.out{opacity:0;pointer-events:none}
+.welcome-card{width:min(100%,390px);background:#fff;border-radius:26px;padding:30px 24px;text-align:center;box-shadow:0 18px 55px #00395b55;animation:welcomeIn .5s both}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
+.welcome-logo{font-size:54px;margin-bottom:10px}
+.welcome-loading{display:flex;justify-content:center;gap:7px;margin:18px auto}
+.welcome-loading i{width:9px;height:9px;border-radius:50%;background:var(--az);animation:welcomeDot .8s infinite alternate}
+.welcome-loading i:nth-child(2){animation-delay:.2s}.welcome-loading i:nth-child(3){animation-delay:.4s}
+@keyframes welcomeDot{to{transform:translateY(-8px);opacity:.45}}
+.welcome-card h2{font-size:21px;margin:8px 0;color:var(--tx)}.welcome-card>p,.welcome-form p{color:var(--mu);font-size:14px;margin:0 0 16px}
+.welcome-form h2{font-size:24px;margin:4px 0 8px}.welcome-form input{width:100%;border:2px solid #dce8f1;border-radius:12px;padding:14px;font:inherit;font-size:16px;outline:none;margin:4px 0 10px}.welcome-form input:focus{border-color:var(--az)}
+.welcome-form button{width:100%;border:0;border-radius:12px;background:var(--az);color:#fff;padding:14px;font:inherit;font-weight:800;font-size:16px}
+.welcome-form small{display:block;color:var(--mu);font-size:11px;margin-top:12px}
+#changeBusiness{display:block;margin:4px auto 0;border:0;background:transparent;color:#fff;text-decoration:underline;font:inherit;font-size:11px;opacity:.85}
+.sug-title{font-size:16px!important;font-weight:700;margin:10px 0 6px!important;padding:0!important;color:var(--tx)!important}
+.sug{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 1px 10px;scroll-behavior:smooth}
+.sug::-webkit-scrollbar{display:none}.sug .card{flex:0 0 82%;width:auto;scroll-snap-align:start}
+@media(min-width:560px){.sug .card{flex-basis:48%}}
