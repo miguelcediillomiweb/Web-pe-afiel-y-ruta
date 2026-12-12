@@ -220,3 +220,19 @@ body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-seri
 .ruta-reaccion{position:fixed;z-index:30;pointer-events:none;font-size:25px;line-height:1;filter:drop-shadow(0 2px 3px #0002);animation:rutaEmojiSube var(--dur,2.4s) cubic-bezier(.18,.72,.3,1) var(--delay,0s) both}
 @keyframes rutaEmojiSube{0%{opacity:0;transform:translate3d(0,0,0) scale(.45) rotate(-12deg)}12%{opacity:1;transform:translate3d(0,-12px,0) scale(1.15) rotate(8deg)}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--rx,0),-240px,0) scale(.72) rotate(22deg)}}
 @media(prefers-reduced-motion:reduce){.ruta-reaccion{display:none}}
+
+/* Carrito: cerrar el panel conserva los productos seleccionados */
+.cart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cart-head h2{margin:0;min-width:0}
+.cart-close{flex:none;display:flex;align-items:center;gap:5px;border:0;border-radius:9px;background:#eef3f7;color:#263746;padding:9px 11px;font:700 13px system-ui;cursor:pointer}
+.cart-close:active{transform:scale(.96)}
+.sheet{animation:cartOpen .18s ease-out}
+@keyframes cartOpen{from{opacity:.75;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+/* WhatsApp parpadea mientras aparece el aviso del robot */
+#nav button[data-n="w"]{animation:none}
+#nav button[data-n="w"] svg{filter:none}
+#nav button[data-n="w"]::after{animation:none;box-shadow:none}
+#nav button[data-n="w"].wa-attention{animation:waLatido .65s ease-in-out infinite}
+#nav button[data-n="w"].wa-attention svg{filter:drop-shadow(0 0 5px #25d366) drop-shadow(0 0 11px #25d366)}
+#nav button[data-n="w"].wa-attention::after{animation:waHalo .65s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#nav button[data-n="w"].wa-attention,#nav button[data-n="w"].wa-attention::after{animation:none}}
