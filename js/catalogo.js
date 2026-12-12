@@ -40,9 +40,9 @@ function draw(){
  const n=cnt(),cb=$('#cb');cb.hidden=!n;cb.textContent=n;A=0;ti=0;
  if($('#ov').style.display=='flex')list();
 }
-function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML='<h2>🛒 Tu carrito está vacío</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>';return}
+function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML=`<h2>🛒 Tu carrito está vacío${biz?`, ${esc(biz)}`:''}</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>`;return}
  const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,10);
- $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 class="sug-title">🔥 Agrega a tu pedido</h2><div class="sug" id="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ ${biz?`Tu pedido para <b>${esc(biz)}</b> se confirma por WhatsApp.`:'El total de tu pedido se confirma por WhatsApp.'}</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`;
+ $('#sh').innerHTML=`<h2>🛒 Tu pedido${biz?` · ${esc(biz)}`:''}</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 class="sug-title">🔥 ${biz?`Completa tu pedido, ${esc(biz)}`:'Agrega a tu pedido'}</h2><div class="sug" id="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ ${biz?`Tu pedido para <b>${esc(biz)}</b> se confirma por WhatsApp.`:'El total de tu pedido se confirma por WhatsApp.'}</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`;
  if(sugTimer)clearInterval(sugTimer);const rail=$('#sug');if(rail&&S.length>1){sugTimer=setInterval(()=>{const step=(rail.querySelector('.card')?.getBoundingClientRect().width||rail.clientWidth)+10;const end=rail.scrollWidth-rail.clientWidth-4;if(rail.scrollLeft>=end)rail.scrollTo({left:0,behavior:'smooth'});else rail.scrollBy({left:step,behavior:'smooth'})},3200)}
 }
 const ov=x=>{$('#ov').style.display=x?'flex':'none'};
@@ -52,7 +52,7 @@ function send(){
  const m=`📦 *Pedido · Ruta 5105*\n🏪 *Negocio: ${biz||'Cliente'}*\n🗓️ ${f}\n\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto}`).join('\n')}\n\n📦 *Total de cajas: ${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias, ${biz||'por tu preferencia'}! 🙌`;
  try{localStorage.setItem('ult',JSON.stringify(Object.fromEntries(k.map(i=>[P[i].Producto,cart[i]]))))}catch(e){}
  const u=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(m)}`,o=$('#ok');
- o.innerHTML='<span style="font-size:96px">✅</span><span>¡Pedido listo!</span>';o.style.display='flex';
+ o.innerHTML=`<span style="font-size:96px">✅</span><span>¡Pedido listo${biz?`, ${esc(biz)}`:''}!</span>`;o.style.display='flex';
  setTimeout(()=>{cart={};o.style.display='none';ov(0);draw();rep();location.href=u},1800)}
 function rep(){let u;try{u=JSON.parse(localStorage.getItem('ult'))}catch(e){}const r=$('#rep');const n=u?P.filter(p=>u[p.Producto]).length:0;r.hidden=!n;if(n)r.innerHTML='<button class="btn" data-r="1">🔁 Repetir mi último pedido</button>'}
 document.addEventListener('click',e=>{
