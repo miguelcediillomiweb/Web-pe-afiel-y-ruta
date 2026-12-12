@@ -80,3 +80,11 @@ body{padding-bottom:84px}#bar{display:none}
 .an{animation:rise .5s both;animation-delay:calc(var(--d,0)*70ms)}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 @media(prefers-reduced-motion:reduce){.an,.sk{animation:none}}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;height:42px;overflow:hidden;transition:background-color .3s,width .3s,border-radius .3s}
+.btn .sp{position:absolute;width:20px;height:20px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;opacity:0}
+.btn.loading{width:42px;margin-left:auto;margin-right:auto;border-radius:50%;background:#1e293b}
+.btn.loading .bt{opacity:0}.btn.loading .sp{opacity:1;animation:gira .8s linear infinite}
+.btn.success{background:#16a34a}.btn.success .sp{display:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.th b{margin:0}
+#cd{display:flex;align-items:center;gap:3px;font-weight:800}#cd i{font-style:normal;background:#fff;border-radius:5px;padding:3px 5px;font-size:14px}
