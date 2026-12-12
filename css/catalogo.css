@@ -213,3 +213,10 @@ body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-seri
 @keyframes waHalo{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,0);opacity:.45}50%{box-shadow:0 0 13px 4px rgba(37,211,102,.55);opacity:1}}
 #bub{cursor:default;}
 @media(prefers-reduced-motion:reduce){#nav button[data-n="w"],#nav button[data-n="w"]::after{animation:none}}
+
+
+/* Reacciones flotantes al tocar el logotipo de Ruta 1371 */
+#nav button[data-n="m"]{cursor:pointer}
+.ruta-reaccion{position:fixed;z-index:30;pointer-events:none;font-size:25px;line-height:1;filter:drop-shadow(0 2px 3px #0002);animation:rutaEmojiSube var(--dur,2.4s) cubic-bezier(.18,.72,.3,1) var(--delay,0s) both}
+@keyframes rutaEmojiSube{0%{opacity:0;transform:translate3d(0,0,0) scale(.45) rotate(-12deg)}12%{opacity:1;transform:translate3d(0,-12px,0) scale(1.15) rotate(8deg)}75%{opacity:1}100%{opacity:0;transform:translate3d(var(--rx,0),-240px,0) scale(.72) rotate(22deg)}}
+@media(prefers-reduced-motion:reduce){.ruta-reaccion{display:none}}
