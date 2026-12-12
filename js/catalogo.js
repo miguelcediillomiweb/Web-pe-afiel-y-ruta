@@ -55,7 +55,6 @@ function send(){
 document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
  if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
- if(e.target.closest('#bub'))return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);if(d.n)return;
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
