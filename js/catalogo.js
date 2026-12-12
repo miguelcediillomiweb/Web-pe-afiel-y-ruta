@@ -12,13 +12,44 @@ const ej=p=>{const t=p.Producto.toUpperCase();return (EJ.find(e=>e[0].test(t))||
 let P=[],L={},S={},cart={},marca='',A=1,ti=0,biz='',sugTimer=null;
 const esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
 try{biz=localStorage.getItem('ruta5105_negocio')||''}catch(e){}
+function fechaMiembro(iso){const d=new Date(iso);return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'').toUpperCase()}
+let cliente={nombre:biz,colonia:'',desde:''};
+try{const guardado=JSON.parse(localStorage.getItem('ruta5105_cliente_oro')||'null');if(guardado&&guardado.nombre){cliente={...cliente,...guardado};biz=cliente.nombre}}catch(e){}
+function guardarCliente(){try{localStorage.setItem('ruta5105_cliente_oro',JSON.stringify(cliente));localStorage.setItem('ruta5105_negocio',cliente.nombre)}catch(e){}}
 function welcome(){
- const w=document.createElement('div');w.id='welcome';w.innerHTML=`<div class="welcome-card"><div class="welcome-logo">🥤</div><div class="welcome-loading"><i></i><i></i><i></i></div><h2>Preparando tu catálogo</h2><p>Grupo Peñafiel · Ruta 5105</p><div class="welcome-form" hidden><h2>¡Hola! 👋</h2><p>Para atenderte mejor, dime de qué negocio nos visitas.</p><input id="businessName" maxlength="60" autocomplete="organization" placeholder="Nombre de tu negocio"><button id="saveBusiness">Entrar al catálogo</button><small>Tu nombre quedará guardado en este dispositivo.</small></div></div>`;document.body.appendChild(w);
- const form=w.querySelector('.welcome-form'),loading=w.querySelector('.welcome-loading');
- if(biz){setTimeout(()=>{w.classList.add('out');setTimeout(()=>w.remove(),450)},900)}else{setTimeout(()=>{loading.hidden=true;w.querySelector('.welcome-card>h2').hidden=true;w.querySelector('.welcome-card>p').hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},900)}
- w.addEventListener('click',e=>{if(e.target.id==='saveBusiness'){const v=w.querySelector('#businessName').value.trim();if(!v){w.querySelector('#businessName').focus();return}biz=v;try{localStorage.setItem('ruta5105_negocio',biz)}catch(e){};w.classList.add('out');setTimeout(()=>{w.remove();gr()},450)} });
- w.querySelector('#businessName').addEventListener('keydown',e=>{if(e.key==='Enter')w.querySelector('#saveBusiness').click()});
+ const w=document.createElement('div');w.id='welcome';
+ w.innerHTML=[
+ '<div class="welcome-card"><div class="welcome-logo">🥤</div><div class="welcome-loading"><i></i><i></i><i></i></div><h2>Preparando tu catálogo</h2><p>Grupo Peñafiel · Ruta 5105</p>',
+ '<div class="welcome-form" hidden><div class="oro-brand"><img src="img/grupo%20penafiel.png" alt="Grupo Peñafiel"><span>PROGRAMA DE ATENCIÓN PREFERENTE</span></div>',
+ '<h2>¡Te damos la bienvenida! 👋</h2><p>Para brindarte una mejor atención, indícanos cuál es el nombre de tu negocio.</p>',
+ '<label for="businessName">Nombre de tu negocio</label><input id="businessName" maxlength="60" autocomplete="organization" placeholder="Escribe el nombre de tu negocio" value="'+esc(cliente.nombre)+'">',
+ '<label for="businessColonia">¿En qué colonia se encuentra?</label><input id="businessColonia" maxlength="60" autocomplete="address-level3" placeholder="Nombre de la colonia" value="'+esc(cliente.colonia)+'">',
+ '<button id="saveBusiness">CREAR MI TARJETA ORO</button><small>Tus datos quedarán guardados en este dispositivo.</small></div>',
+ '<div class="oro-result" hidden><div class="oro-card"><div class="oro-card-top"><img src="img/grupo%20penafiel.png" alt="Grupo Peñafiel"><span>CLIENTE ORO</span></div>',
+ '<div class="oro-kicker">TARJETA DE CLIENTE PREFERENTE</div><div class="oro-name" id="oroName"></div><div class="oro-colonia" id="oroColonia"></div>',
+ '<div class="oro-card-bottom"><div><small>MIEMBRO DESDE</small><b id="oroDate"></b></div><img src="img/volcan.png" alt=""></div></div>',
+ '<h2>¡Ya eres Cliente Oro! ✨</h2><p>Gracias por formar parte de Grupo Peñafiel.</p><button id="enterCatalog">ENTRAR A MI CATÁLOGO</button></div></div>'
+ ].join('');
+ document.body.appendChild(w);
+ const form=w.querySelector('.welcome-form'),loading=w.querySelector('.welcome-loading'),result=w.querySelector('.oro-result');
+ const entrar=()=>{w.classList.add('out');setTimeout(()=>{w.remove();gr()},450)};
+ const completo=!!(cliente.nombre&&cliente.colonia&&cliente.desde);
+ if(completo){setTimeout(entrar,900)}
+ else{setTimeout(()=>{loading.hidden=true;w.querySelector('.welcome-card>h2').hidden=true;w.querySelector('.welcome-card>p').hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},900)}
+ w.addEventListener('click',e=>{
+  if(e.target.id==='saveBusiness'){
+   const nombre=w.querySelector('#businessName').value.trim(),colonia=w.querySelector('#businessColonia').value.trim();
+   if(!nombre){w.querySelector('#businessName').focus();return}
+   if(!colonia){w.querySelector('#businessColonia').focus();return}
+   cliente={nombre,colonia,desde:cliente.desde||new Date().toISOString()};biz=nombre;guardarCliente();
+   w.querySelector('#oroName').textContent=nombre;w.querySelector('#oroColonia').textContent=colonia;w.querySelector('#oroDate').textContent=fechaMiembro(cliente.desde);
+   form.hidden=true;result.hidden=false;
+  }
+  if(e.target.id==='enterCatalog')entrar();
+ });
+ ['businessName','businessColonia'].forEach(id=>w.querySelector('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')w.querySelector('#saveBusiness').click()}));
 }
+
 welcome();
 
 const msn=a=>`<div class="mas">${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>`;
