@@ -10,6 +10,7 @@ const load=async n=>{const r=await fetch(`https://docs.google.com/spreadsheets/d
 const EJ=[[/ENERG|RB |VENOM/,'⚡'],[/AGUA|MINERAL|SELTZER|PUREZZA|SIFON/,'💧'],[/CLAMATO/,'🍅'],[/LIMON/,'🍋'],[/NARANJ|MANDARIN|CRUSH|TORONJ/,'🍊'],[/FRES/,'🍓'],[/MANZ/,'🍎'],[/PIÑ/,'🍍'],[/MANG/,'🥭'],[/ARAND|SANGRIA|DARKBERRY|FRUTOS/,'🍇'],[/COCO/,'🥥'],[/PEPINO/,'🥒'],[/DURAZNO/,'🍑'],[/CHERRY/,'🍒'],[/SNAPPLE/,'🍹'],[/SCHWEPPES|GINGER|TONICA|QUINA|MOCKTAIL/,'🍸']];
 const ej=p=>{const t=p.Producto.toUpperCase();return (EJ.find(e=>e[0].test(t))||[0,'🥤'])[1]};
 let P=[],L={},S={},cart={},marca='',A=1,ti=0;
+const msn=a=>`<div class="mas"><div>${a.filter((_,i)=>i%2==0).map(card).join('')}</div><div>${a.filter((_,i)=>i%2).map(card).join('')}</div></div>`;
 const hd=m=>L[m]?`<div class="bh"><img src="${C.carpetaLogos+encodeURI(L[m])}" alt="${m}"><span>${S[m]||m}</span></div>`:`<h2>${m}</h2>`;
 const tot=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*P[i].caja,0);
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
@@ -21,7 +22,7 @@ function draw(){
  if(T.length&&FIN>Date.now())h+=tc(T);
  if(T.length)h+=`<section class="tend" id="tend"><h2>🔥 Productos tendencia</h2><div class="row">${T.map(card).join('')}</div></section>`;
  const g={};F.forEach(p=>(g[p.Marca]=g[p.Marca]||[]).push(p));
- for(const m in g)h+=`${hd(m)}<div class="grid">${g[m].map(card).join('')}</div>`;
+ for(const m in g)h+=`${hd(m)}${msn(g[m])}`;
  $('#main').innerHTML=h;
  const n=cnt(),cb=$('#cb');cb.hidden=!n;cb.textContent=n;A=0;ti=0;
  if($('#ov').classList.contains('on'))list();
@@ -41,12 +42,13 @@ function send(){
 function rep(){let u;try{u=JSON.parse(localStorage.getItem('ult'))}catch(e){}const r=$('#rep');const n=u?P.filter(p=>u[p.Producto]).length:0;r.hidden=!n;if(n)r.innerHTML='<button class="btn" data-r="1">🔁 Repetir mi último pedido</button>'}
 document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
+ if(e.target.closest('#bub'))return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);
  if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='go')return send();if(d.n=='c'){list();return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
+ if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){list();return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
  if(d.r){const u=JSON.parse(localStorage.getItem('ult'));P.forEach(p=>{if(u[p.Producto])cart[p.i]=u[p.Producto]});draw();return ov(1),list()}
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
- if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;boom(b);draw()},1400)}else if(d.u!=null){cart[d.u]++;boom(b)}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
+ if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;draw()},1400)}else if(d.u!=null){cart[d.u]++}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
  draw()});
 Promise.all([load(C.hojaProductos||'Productos'),load(C.hojaMarcas||'Marcas')]).then(([p,m])=>{
  m.forEach(x=>{L[x.Marca]=L[x.Marca]||x.Logo;S[x.Marca]=S[x.Marca]||x.Eslogan});
@@ -59,7 +61,9 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz
 setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
 setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=`${d?`<i>${d}d</i>`:''}<i>${p(Math.floor(s%86400/3600))}</i>:<i>${p(Math.floor(s%3600/60))}</i>:<i>${p(s%60)}</i>`},1000);
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
+const gr=()=>{const h=new Date().getHours();let t,e,c;if(h>=5&&h<12){t='Buenos días';e='☀️';c='sun'}else if(h>=12&&h<19){t='Buenas tardes';e='🌤️';c='moon'}else{t='Buenas noches';e='🌙';c='moon'}$('#hi').innerHTML='<span class="em '+c+'">'+e+'</span><b>¡Bienvenidos!</b><span>'+t+'</span>'};gr();setInterval(gr,60000);
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
+let bs=0;const bub=()=>{if(bs)return;bs=1;const b=$('#bub');b.hidden=false;setTimeout(()=>b.hidden=true,7000)};setTimeout(bub,60000);addEventListener('scroll',()=>{if(!bs&&innerHeight+scrollY>=document.body.scrollHeight-40)bub()},{passive:true});
 const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(O=>O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}}));
