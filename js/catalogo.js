@@ -68,6 +68,22 @@ const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(O=>O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}}));
 $('#bell').onclick=()=>OneSignalDeferred.push(O=>O.Notifications.requestPermission());
-let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#inst').hidden=false});
-$('#inst').onclick=()=>ip&&ip.prompt();
+let ip;
+const inst=$('#inst');
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const hideInstall=()=>{inst.hidden=true};
+if(isApp())hideInstall();
+addEventListener('appinstalled',hideInstall);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(!isApp())inst.hidden=false});
+inst.onclick=async()=>{
+ if(ip){
+  ip.prompt();
+  const choice=await ip.userChoice;
+  if(choice&&choice.outcome==='accepted')hideInstall();
+  ip=null;
+  return;
+ }
+ $('#sh').innerHTML='<h2>📖 Añádeme a tu pantalla principal</h2><p class="sm" style="font-size:14px;line-height:1.6;margin-bottom:12px">1. Toca los <b>3 puntos ⋮</b> de tu navegador (en iPhone, el botón <b>Compartir</b>).<br>2. Elige <b>"Añadir a pantalla de inicio"</b>.<br>3. Toca <b>Añadir</b>. Así abrirás el catálogo con un toque.</p><button class="btn" id="cl">Entendido</button>';
+ ov(1);
+};
 })();
