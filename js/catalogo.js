@@ -1,6 +1,7 @@
 (()=>{
 const C=Object.assign({carpetaProductos:'img/productos/',carpetaLogos:'img/logos/',carpetaAnuncios:'img/tendencia/',anuncios:[],oneSignalAppId:'be4c83ad-bd74-4fd8-ab1c-4a7934467afe'},window.CONFIG||{});
 C.anuncios=C.bannersCatalogo||[1,2,3,4,5].map(n=>`tendencia ${n}.jpg`);
+const FIN=new Date(C.tendenciaFin||'2027-12-31T23:59:59').getTime();
 const $=s=>document.querySelector(s);
 const $$=n=>'$'+n.toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=s=>parseFloat(String(s||'').replace(/[^0-9.]/g,''))||0;
@@ -13,11 +14,11 @@ const hd=m=>L[m]?`<div class="bh"><img src="${C.carpetaLogos+encodeURI(L[m])}" a
 const tot=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*P[i].caja,0);
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const stp=(i,n)=>`<button data-d="${i}">−</button><b>${n} ${n>1?'cajas':'caja'}</b><button data-u="${i}">+</button>`;
-const tc=T=>`<div class="tc" id="tc"><b>🔥 Productos tendencia</b><div class="tv"><div class="tk" id="tk">${T.slice(0,8).concat(T[0]).map(p=>`<div class="ts"><img src="${C.carpetaProductos+encodeURI(p.Imagen)}" alt=""><span>${p.Producto}<br><small>${$$(p.caja)} por caja</small></span></div>`).join('')}</div></div></div>`;
-const card=(p,k)=>{const n=cart[p.i];return `<div class="card${A?' an':''}" style="--d:${Math.min(k||0,10)}">${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>${$$(p.caja)}</b></div>${p.pub?`<div class="bx pb"><small>🏪 Precio público</small><b>${$$(p.pub)}</b></div>`:''}</div><div class="sm">${p.Piezas_Caja} piezas · ${p.Presentacion}</div>${n?`<div class="st">${stp(p.i,n)}</div>`:`<button class="btn" data-a="${p.i}">Agregar</button>`}</div>`};
+const tc=T=>`<div class="tc" id="tc"><div class="th"><b>🔥 Productos tendencia</b><span id="cd"></span></div><div class="tv"><div class="tk" id="tk">${T.slice(0,8).concat(T[0]).map(p=>`<div class="ts"><img src="${C.carpetaProductos+encodeURI(p.Imagen)}" alt=""><span>${p.Producto}<br><small>${$$(p.caja)} por caja</small></span></div>`).join('')}</div></div></div>`;
+const card=(p,k)=>{const n=cart[p.i];return `<div class="card${A?' an':''}" style="--d:${Math.min(k||0,10)}">${p.tend?'<span class="tag">🔥 Tendencia</span>':''}<img class="f" src="${C.carpetaProductos+encodeURI(p.Imagen)}" loading="lazy" alt="" onerror="this.style.opacity=.15"><h3>${p.Producto}</h3><div class="pp"><div class="bx cj"><small>📦 Precio caja</small><b>${$$(p.caja)}</b></div>${p.pub?`<div class="bx pb"><small>🏪 Precio público</small><b>${$$(p.pub)}</b></div>`:''}</div><div class="sm">${p.Piezas_Caja} piezas · ${p.Presentacion}</div>${n?`<div class="st">${stp(p.i,n)}</div>`:`<button class="btn" data-a="${p.i}"><span class="bt">Agregar</span><i class="sp"></i></button>`}</div>`};
 function draw(){
  const F=P.filter(p=>!marca||p.Marca==marca),T=marca?[]:F.filter(p=>p.tend);let h='';
- if(T.length)h+=tc(T);
+ if(T.length&&FIN>Date.now())h+=tc(T);
  if(T.length)h+=`<section class="tend" id="tend"><h2>🔥 Productos tendencia</h2><div class="row">${T.map(card).join('')}</div></section>`;
  const g={};F.forEach(p=>(g[p.Marca]=g[p.Marca]||[]).push(p));
  for(const m in g)h+=`${hd(m)}<div class="grid">${g[m].map(card).join('')}</div>`;
@@ -45,7 +46,7 @@ document.addEventListener('click',e=>{
  if(b.id=='go')return send();if(d.n=='c'){list();return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent('Hola, tengo una duda sobre el catálogo de la Ruta 5105.')}`);if(d.n)return;
  if(d.r){const u=JSON.parse(localStorage.getItem('ult'));P.forEach(p=>{if(u[p.Producto])cart[p.i]=u[p.Producto]});draw();return ov(1),list()}
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
- if(d.a!=null){cart[d.a]=1;boom(b)}else if(d.u!=null){cart[d.u]++;boom(b)}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
+ if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;boom(b);draw()},1400)}else if(d.u!=null){cart[d.u]++;boom(b)}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
  draw()});
 Promise.all([load(C.hojaProductos||'Productos'),load(C.hojaMarcas||'Marcas')]).then(([p,m])=>{
  m.forEach(x=>{L[x.Marca]=L[x.Marca]||x.Logo;S[x.Marca]=S[x.Marca]||x.Eslogan});
@@ -56,6 +57,7 @@ const ch=$('#chips');let pos=0,pz=0,tm;
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz){pos+=.5;const h=ch.scrollWidth/2;if(h&&pos>=h)pos-=h;ch.scrollLeft=pos}requestAnimationFrame(go)})()}
 ['touchstart','pointerdown','wheel'].forEach(e=>ch.addEventListener(e,()=>{pz=1;clearTimeout(tm);tm=setTimeout(()=>{pos=ch.scrollLeft;pz=0},3000)},{passive:true}));
 setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},2600);
+setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=`${d?`<i>${d}d</i>`:''}<i>${p(Math.floor(s%86400/3600))}</i>:<i>${p(Math.floor(s%3600/60))}</i>:<i>${p(s%60)}</i>`},1000);
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
 const base=location.pathname.replace(/[^/]*$/,'');
