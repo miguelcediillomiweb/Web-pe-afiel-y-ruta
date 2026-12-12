@@ -34,8 +34,8 @@ function welcome(){
  const form=w.querySelector('.welcome-form'),loading=w.querySelector('.welcome-loading'),result=w.querySelector('.oro-result');
  const entrar=()=>{w.classList.add('out');setTimeout(()=>{w.remove();gr()},450)};
  const completo=!!(cliente.nombre&&cliente.direccion&&cliente.desde);
- if(completo){setTimeout(entrar,900)}
- else{setTimeout(()=>{loading.hidden=true;w.querySelector('.welcome-card>h2').hidden=true;w.querySelector('.welcome-card>p').hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},900)}
+ if(completo){setTimeout(entrar,6000)}
+ else{setTimeout(()=>{loading.hidden=true;w.querySelector('.welcome-card>h2').hidden=true;w.querySelector('.welcome-card>p').hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},6000)}
  w.addEventListener('click',e=>{
   if(e.target.id==='saveBusiness'){
    const nombre=w.querySelector('#businessName').value.trim(),direccion=w.querySelector('#businessColonia').value.trim();
