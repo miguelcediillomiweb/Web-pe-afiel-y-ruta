@@ -45,6 +45,7 @@ function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML=`<h2>
  if(sugTimer)clearInterval(sugTimer);const rail=$('#sug');if(rail&&S.length>1){sugTimer=setInterval(()=>{const step=(rail.querySelector('.card')?.getBoundingClientRect().width||rail.clientWidth)+10;const end=rail.scrollWidth-rail.clientWidth-4;if(rail.scrollLeft>=end)rail.scrollTo({left:0,behavior:'smooth'});else rail.scrollBy({left:step,behavior:'smooth'})},3200)}
 }
 const ov=x=>{$('#ov').style.display=x?'flex':'none'};
+function rutaReacciones(b){const r=b.getBoundingClientRect(),emojis=['❤️','😂','🔥','👏','😍','👍','🎉','🥳','💙','✨'];for(let i=0;i<24;i++){const s=document.createElement('span');s.className='ruta-reaccion';s.textContent=emojis[Math.floor(Math.random()*emojis.length)];s.style.left=(r.left+r.width/2-12+(Math.random()*100-50))+'px';s.style.top=(r.top-8)+'px';s.style.setProperty('--rx',(Math.random()*130-65)+'px');s.style.setProperty('--dur',(1.7+Math.random()*1.5)+'s');s.style.setProperty('--delay',(Math.random()*.65)+'s');document.body.appendChild(s);setTimeout(()=>s.remove(),4200)}}
 function boom(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='pa';s.textContent='🎉';s.style.left=r.left+r.width/2-10+'px';s.style.top=r.top+'px';s.style.setProperty('--x',(Math.random()*120-60)+'px');s.style.setProperty('--y',-(40+Math.random()*70)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
 function send(){
  const k=Object.keys(cart),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
@@ -56,7 +57,7 @@ document.addEventListener('click',e=>{
  if(e.target.id=='ov')return ov(0);
  if(e.target.closest('.ban,#tc')){const t=$('#tend');return t&&t.scrollIntoView({behavior:'smooth'})}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);if(d.n)return;
+ if(b.id=='cl')return ov(0);if(b.id=='go')return send();if(d.n=='c'){try{list()}catch(e){$('#sh').innerHTML='<h2>🛒 Tu pedido</h2><p class="sm">No se pudo mostrar el carrito. Intenta de nuevo.</p>'}return ov(1)}if(d.n=='h')return scrollTo({top:0,behavior:'smooth'});if(d.n=='m')return rutaReacciones(b);if(d.n=='w')return void(location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(`Hola, soy ${biz||'cliente'} y tengo una duda sobre el catálogo de la Ruta 5105.`)}`);if(d.n)return;
  if(d.m!=null){marca=d.m;A=1;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.m==marca));return draw()}
  if(d.a!=null){if(b.classList.contains('loading')||b.classList.contains('success'))return;b.classList.add('loading');setTimeout(()=>{b.classList.replace('loading','success');b.querySelector('.bt').textContent='✓ ¡Agregado!'},700);return void setTimeout(()=>{cart[d.a]=1;draw()},1400)}else if(d.u!=null){cart[d.u]++}else if(d.d!=null){if(--cart[d.d]<=0)delete cart[d.d]}else return;
  draw()});
