@@ -28,12 +28,12 @@ function draw(){
 }
 function list(){const k=Object.keys(cart);if(!k.length){$('#sh').innerHTML='<h2>🛒 Tu carrito está vacío</h2><p class="sm">Agrega cajas y aparecerán aquí.</p>';return}
  const S=P.filter(p=>p.tend&&!cart[p.i]).slice(0,4);
- $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><b>${$$(cart[i]*P[i].caja)}</b></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">${S.map(card).join('')}</div>`:'')+`<p style="font-size:18px;font-weight:800;margin:12px 0">Total ${$$(tot())}</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`}
+ $('#sh').innerHTML=`<h2>🛒 Tu pedido</h2>`+k.map(i=>`<div class="it"><span>${ej(P[i])} ${P[i].Producto}<br><small>${$(P[i].caja)} por caja</small></span><div class="st" style="width:130px">${stp(i,cart[i])}</div></div>`).join('')+(S.length?`<h2 style="margin:14px 0 6px">🔥 Agrega a tu pedido</h2><div class="sug">${S.map(card).join('')}</div>`:'')+`<p class="sm" style="margin:12px 0">⏳ El total de tu pedido se confirma por WhatsApp.</p><button class="btn" id="go">Enviar pedido por WhatsApp</button>`}
 const ov=x=>$('#ov').classList.toggle('on',!!x);
 function boom(b){const r=b.getBoundingClientRect();for(let i=0;i<6;i++){const s=document.createElement('span');s.className='pa';s.textContent='🎉';s.style.left=r.left+r.width/2-10+'px';s.style.top=r.top+'px';s.style.setProperty('--x',(Math.random()*120-60)+'px');s.style.setProperty('--y',-(40+Math.random()*70)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
 function send(){
  const k=Object.keys(cart),f=new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
- const m=`📦 *Pedido · Ruta 5105*\\n🗓️ ${f}\\n\\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto} — ${$$(cart[i]*P[i].caja)}`).join('\\n')}\\n\\n💰 *Total: ${$$(tot())}* (${cnt()} cajas)\\n¡Gracias! 🙌`;
+ const m=`📦 *Pedido · Ruta 5105*\n🗓️ ${f}\n\n${k.map(i=>`${ej(P[i])} ${cart[i]} ${cart[i]>1?'cajas':'caja'} · ${P[i].Producto}`).join('\n')}\n\n📦 *Total de cajas: ${cnt()}*\n\n⏳ En un momento se confirma el total de tu pedido.\n¡Gracias! 🙌`;
  try{localStorage.setItem('ult',JSON.stringify(Object.fromEntries(k.map(i=>[P[i].Producto,cart[i]]))))}catch(e){}
  const u=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(m)}`,o=$('#ok');
  o.innerHTML='<span style="font-size:96px">✅</span><span>¡Pedido listo!</span>';o.style.display='flex';
