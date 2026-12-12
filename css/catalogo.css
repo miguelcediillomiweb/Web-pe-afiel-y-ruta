@@ -88,34 +88,7 @@ body{padding-bottom:84px}#bar{display:none}
 @keyframes gira{to{transform:rotate(360deg)}}
 .th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.th b{margin:0}
 #cd{display:flex;align-items:center;gap:3px;font-weight:800}#cd i{font-style:normal;background:#fff;border-radius:5px;padding:3px 5px;font-size:14px}
-
-/* Versión 4: tarjetas desfasadas y navegación inferior */
-.mas{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;align-items:start}
-.mas>div{display:flex;flex-direction:column;gap:10px}
-.mas>div:nth-child(2){margin-top:28px}
-.mas .card:nth-child(3n+2) .f{aspect-ratio:4/5}
-.mas .card:nth-child(3n) .f{aspect-ratio:1/1.15}
-header{position:static;padding:14px 12px 12px;text-align:center}
-#hi{display:flex;flex-direction:column;align-items:center;gap:2px}
-#hi b{font-size:24px}
-#hi span:last-child{font-size:17px}
-.em{display:inline-block;font-size:38px;line-height:1}
-.sub{font-size:14px;font-weight:600;margin-top:6px}
-#clk{width:100%;font-size:13px;margin:4px 0 10px;text-transform:none}
-.act{display:flex;gap:8px}
-.act button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:9px 6px;line-height:1.2;text-align:left}
-.act button[hidden]{display:none}
-.act .em{font-size:24px}
-.sun{animation:spin 8s linear infinite}
-.moon{animation:flo 3s ease-in-out infinite}
-.wig{animation:wig 1.8s ease-in-out infinite}
-.ring{transform-origin:50% 10%;animation:ring 1.6s ease-in-out infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes flo{50%{transform:translateY(-6px) rotate(-8deg)}}
-@keyframes wig{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(14deg)}90%{transform:rotate(-8deg)}}
-@keyframes ring{0%,50%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#fff;border-top:1px solid #dbe4ec;padding-bottom:env(safe-area-inset-bottom)}
-#nav button{flex:1;flex-direction:column;gap:2px;height:64px;padding:4px 2px;font-size:22px;position:relative;border:0;background:none;display:flex;align-items:center;justify-content:center}
+#nav button{flex-direction:column;gap:2px;height:64px;padding:4px 2px;font-size:22px}
 #nav img{height:30px;width:auto;max-width:80%;object-fit:contain}
 #nav svg{width:30px;height:30px}
 #nav small{font-size:11px;line-height:1.1;color:var(--tx);font-weight:600}
@@ -123,7 +96,38 @@ header{position:static;padding:14px 12px 12px;text-align:center}
 #cb{top:-4px;left:auto;right:-12px}
 #bub{position:fixed;right:8px;bottom:78px;z-index:7;max-width:220px;background:#fff;border:2px solid var(--az);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;box-shadow:0 4px 14px #0003;animation:rise .4s both}
 #bub[hidden]{display:none}
+.mas{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;align-items:start}
+.mas>div{display:flex;flex-direction:column;gap:10px}
+.mas>div:nth-child(2){margin-top:28px}
+.mas .card:nth-child(3n+2) .f{aspect-ratio:4/5}
+.mas .card:nth-child(3n) .f{aspect-ratio:1/1.15}
+header{position:static;padding:14px 12px 12px;text-align:center}
+#hi{display:flex;flex-direction:column;align-items:center;gap:2px}#hi b{font-size:24px}#hi span:last-child{font-size:17px}
+.em{display:inline-block;font-size:38px;line-height:1}.sub{font-size:14px;font-weight:600;margin-top:6px}
+#clk{width:100%;font-size:13px;margin:4px 0 10px;text-transform:none}#clk::first-letter{text-transform:uppercase}
+.act{display:flex;gap:8px}.act button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;background:#ffffff2e;color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:9px 6px;line-height:1.2;text-align:left}
+.act button[hidden]{display:none}.act .em{font-size:24px}
+.sun{animation:spin 8s linear infinite}.moon{animation:flo 3s ease-in-out infinite}
+.wig{animation:wig 1.8s ease-in-out infinite}.ring{transform-origin:50% 10%;animation:ring 1.6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flo{50%{transform:translateY(-6px) rotate(-8deg)}}
+@keyframes wig{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-14deg)}80%{transform:rotate(14deg)}90%{transform:rotate(-8deg)}}
+@keyframes ring{0%,50%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.em{animation:none!important}}
-
-/* Accesibilidad del encabezado y botones */
-.act button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+body,.bh span{font-family:'Poppins',system-ui,-apple-system,'Segoe UI',sans-serif}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.bs{--c:26,143,214;margin-bottom:6px}
+.bh{position:relative;background:linear-gradient(135deg,rgba(var(--c),.2),#fff 75%);box-shadow:0 0 16px rgba(var(--c),.22)}
+.bh::before{content:'';position:absolute;inset:0;border-radius:12px;padding:2px;background:conic-gradient(from var(--a),transparent 0 55%,rgba(var(--c),.85) 80%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:led 4s linear infinite;pointer-events:none}
+@keyframes led{to{--a:360deg}}
+.bh span{font-weight:700;font-size:17px;color:#17232f;letter-spacing:.2px}
+.bs .card{background:linear-gradient(160deg,rgba(var(--c),.16),#fff 62%);border:1px solid rgba(var(--c),.28)}
+.mas{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;align-items:stretch}
+.mas .card:nth-child(n) .f{aspect-ratio:1}
+.mas .card:nth-child(4n+3) .f,.mas .card:nth-child(4n+4) .f{aspect-ratio:5/4}
+.mas .card .btn,.mas .card .st{margin-top:auto}.card .sm{margin-bottom:8px}
+.card.wide{grid-column:1/-1;display:grid;grid-template-columns:40% 1fr;column-gap:12px;align-items:center}
+.card.wide .f{grid-column:1;grid-row:1/span 6}.card.wide>:not(.f):not(.tag){grid-column:2}
+.mas .card.wide .f{aspect-ratio:1}.mas .card.wide .btn,.mas .card.wide .st{margin-top:8px}
+.mas>div:nth-child(2){margin-top:0}
+.card.wide{align-items:start}.card.wide .f{align-self:center}
