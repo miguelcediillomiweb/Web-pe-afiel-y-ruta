@@ -130,6 +130,7 @@ let oneSignalReady=new Promise((resolve,reject)=>{
   }
  });
 });
+oneSignalReady.catch(()=>{}); // Evita un rechazo sin manejar si OneSignal falla antes de tocar la campanita.
 function revisarAvisos(O){
  if(!O||!O.User||!O.User.PushSubscription)return;
  const sub=O.User.PushSubscription;
