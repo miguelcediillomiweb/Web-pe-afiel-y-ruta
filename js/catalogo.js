@@ -111,7 +111,25 @@ const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 const inst=$('#inst'),bell=$('#bell');
 const yaInstalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-let oneSignalListo=false;
+let oneSignalListo=false,oneSignalError='';
+let oneSignalReady=new Promise((resolve,reject)=>{
+ OneSignalDeferred.push(async O=>{
+  try{
+   await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});
+   oneSignalListo=true;oneSignalError='';
+   revisarAvisos(O);
+   O.User.PushSubscription.addEventListener('change',()=>revisarAvisos(O));
+   setTimeout(()=>revisarAvisos(O),1200);
+   setTimeout(()=>revisarAvisos(O),3500);
+   resolve(O);
+  }catch(e){
+   oneSignalError=String(e&&e.message||e);
+   console.error('Error al iniciar OneSignal:',e);
+   bell.hidden=false;bell.dataset.estado='error';
+   reject(e);
+  }
+ });
+});
 function revisarAvisos(O){
  if(!O||!O.User||!O.User.PushSubscription)return;
  const sub=O.User.PushSubscription;
@@ -119,53 +137,45 @@ function revisarAvisos(O){
  bell.hidden=activa;
  bell.dataset.estado=activa?'suscrito':'pendiente';
 }
-OneSignalDeferred.push(async O=>{
- try{
-  await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});
-  oneSignalListo=true;
-  revisarAvisos(O);
-  O.User.PushSubscription.addEventListener('change',()=>revisarAvisos(O));
-  setTimeout(()=>revisarAvisos(O),1200);
-  setTimeout(()=>revisarAvisos(O),3500);
- }catch(e){console.error('Error al iniciar OneSignal:',e);bell.hidden=false;bell.dataset.estado='error'}
-});
+const say=t=>{
+ $('#sh').innerHTML='<h2>🔔 Avisos</h2><p class="sm" style="font-size:14px;line-height:1.6;margin-bottom:12px">'+t+'</p><button class="btn" id="cl">Entendido</button>';
+ ov(1);
+};
 if(yaInstalada())inst.hidden=true;
 bell.addEventListener('click',()=>{
  if(bell.dataset.procesando==='1')return;
  bell.dataset.procesando='1';
- const textoOriginal='🔔 Recibe actualizaciones, activa las notificaciones aquí';
- bell.textContent='⏳ Conectando notificaciones...';
+ say('Estamos conectando el servicio de notificaciones de Grupo Peñafiel. Espera un momento...');
  let terminado=false;
- const finalizar=()=>{terminado=true;bell.dataset.procesando='0';bell.innerHTML='<span class="em ring">🔔</span>'+textoOriginal};
- const espera=setTimeout(()=>{if(!terminado){finalizar();alert('No se pudo conectar con el servicio de notificaciones. Comprueba tu conexión e inténtalo de nuevo.')}},10000);
- OneSignalDeferred.push(async O=>{
+ const acabar=()=>{terminado=true;bell.dataset.procesando='0'};
+ const limite=setTimeout(()=>{
+  if(terminado)return;
+  acabar();
+  say('No se pudo establecer conexión con el servicio de avisos. Comprueba tu conexión, cierra este mensaje y vuelve a tocar la campanita.'+(oneSignalError?'<br><small>Detalle: '+oneSignalError+'</small>':''));
+ },12000);
+ (async()=>{
   try{
-   if(!oneSignalListo){await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});oneSignalListo=true}
-   if(!('Notification'in window)){throw new Error('Este navegador no admite notificaciones web.')}
-   if(Notification.permission==='denied'){
-    finalizar();clearTimeout(espera);
-    alert('Las notificaciones están bloqueadas en tu navegador. Entra a la configuración del sitio, abre Permisos y cambia Notificaciones a Permitir. Después regresa y toca nuevamente la campanita.');
-    return;
-   }
+   if(!('Notification'in window))throw new Error('Este navegador no permite notificaciones web. Abre el catálogo en Chrome.');
+   if(Notification.permission==='denied')throw new Error('Las notificaciones están bloqueadas para este sitio. En Chrome, entra a Configuración del sitio → Notificaciones y selecciona Permitir.');
+   const O=await oneSignalReady;
    await O.Notifications.requestPermission();
    if(Notification.permission==='granted')await O.User.PushSubscription.optIn();
+   await new Promise(resolve=>setTimeout(resolve,1000));
    revisarAvisos(O);
-   await new Promise(resolve=>setTimeout(resolve,1200));
-   revisarAvisos(O);
-   clearTimeout(espera);finalizar();
+   clearTimeout(limite);acabar();
    if(O.User.PushSubscription.optedIn&&O.User.PushSubscription.id){
-    alert('¡Listo! Este dispositivo quedó registrado para recibir las actualizaciones de Grupo Peñafiel. 🔔');
+    say('✅ ¡Listo! Este dispositivo quedó registrado para recibir avisos de precios y promociones de Grupo Peñafiel.');
    }else if(Notification.permission!=='granted'){
-    alert('No se concedió el permiso para las notificaciones. Si quieres recibir avisos, permite las notificaciones cuando el navegador lo solicite.');
+    say('No se concedió el permiso para las notificaciones. Permítelas cuando el navegador te lo solicite y vuelve a intentarlo.');
    }else{
-    alert('El permiso del navegador está concedido, pero OneSignal todavía no confirma la suscripción. Vuelve a intentarlo en unos segundos.');
+    say('El navegador concedió el permiso, pero OneSignal aún no confirma el registro del dispositivo. Inténtalo nuevamente en unos segundos.');
    }
   }catch(e){
-   console.error('No se pudo activar la suscripción de OneSignal:',e);
-   clearTimeout(espera);finalizar();
-   alert('No se pudieron activar las notificaciones. Detalle: '+(e&&e.message?e.message:'error de conexión o configuración')+'.');
+   clearTimeout(limite);acabar();
+   console.error('No se pudieron activar las notificaciones:',e);
+   say('No se pudieron activar los avisos.<br><small>'+String(e&&e.message||e)+'</small>');
   }
- });
+ })();
 });
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;inst.hidden=yaInstalada()});
 addEventListener('appinstalled',()=>{inst.hidden=true;ip=null});
