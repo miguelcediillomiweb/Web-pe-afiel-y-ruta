@@ -130,15 +130,42 @@ OneSignalDeferred.push(async O=>{
  }catch(e){console.error('Error al iniciar OneSignal:',e);bell.hidden=false;bell.dataset.estado='error'}
 });
 if(yaInstalada())inst.hidden=true;
-$('#bell').onclick=()=>OneSignalDeferred.push(async O=>{
- try{
-  if(!oneSignalListo){await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});oneSignalListo=true}
-  await O.Notifications.requestPermission();
-  if('Notification'in window&&Notification.permission==='granted')await O.User.PushSubscription.optIn();
-  revisarAvisos(O);
-  setTimeout(()=>revisarAvisos(O),1200);
-  setTimeout(()=>revisarAvisos(O),3500);
- }catch(e){console.error('No se pudo activar la suscripción de OneSignal:',e);bell.hidden=false}
+bell.addEventListener('click',()=>{
+ if(bell.dataset.procesando==='1')return;
+ bell.dataset.procesando='1';
+ const textoOriginal='🔔 Recibe actualizaciones, activa las notificaciones aquí';
+ bell.textContent='⏳ Conectando notificaciones...';
+ let terminado=false;
+ const finalizar=()=>{terminado=true;bell.dataset.procesando='0';bell.innerHTML='<span class="em ring">🔔</span>'+textoOriginal};
+ const espera=setTimeout(()=>{if(!terminado){finalizar();alert('No se pudo conectar con el servicio de notificaciones. Comprueba tu conexión e inténtalo de nuevo.')}},10000);
+ OneSignalDeferred.push(async O=>{
+  try{
+   if(!oneSignalListo){await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});oneSignalListo=true}
+   if(!('Notification'in window)){throw new Error('Este navegador no admite notificaciones web.')}
+   if(Notification.permission==='denied'){
+    finalizar();clearTimeout(espera);
+    alert('Las notificaciones están bloqueadas en tu navegador. Entra a la configuración del sitio, abre Permisos y cambia Notificaciones a Permitir. Después regresa y toca nuevamente la campanita.');
+    return;
+   }
+   await O.Notifications.requestPermission();
+   if(Notification.permission==='granted')await O.User.PushSubscription.optIn();
+   revisarAvisos(O);
+   await new Promise(resolve=>setTimeout(resolve,1200));
+   revisarAvisos(O);
+   clearTimeout(espera);finalizar();
+   if(O.User.PushSubscription.optedIn&&O.User.PushSubscription.id){
+    alert('¡Listo! Este dispositivo quedó registrado para recibir las actualizaciones de Grupo Peñafiel. 🔔');
+   }else if(Notification.permission!=='granted'){
+    alert('No se concedió el permiso para las notificaciones. Si quieres recibir avisos, permite las notificaciones cuando el navegador lo solicite.');
+   }else{
+    alert('El permiso del navegador está concedido, pero OneSignal todavía no confirma la suscripción. Vuelve a intentarlo en unos segundos.');
+   }
+  }catch(e){
+   console.error('No se pudo activar la suscripción de OneSignal:',e);
+   clearTimeout(espera);finalizar();
+   alert('No se pudieron activar las notificaciones. Detalle: '+(e&&e.message?e.message:'error de conexión o configuración')+'.');
+  }
+ });
 });
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;inst.hidden=yaInstalada()});
 addEventListener('appinstalled',()=>{inst.hidden=true;ip=null});
