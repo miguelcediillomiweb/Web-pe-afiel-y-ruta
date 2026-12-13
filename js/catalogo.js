@@ -109,14 +109,37 @@ const bub=()=>{const b=$('#bub');b.innerHTML=`<img class="robotcito" src="img/ro
 setInterval(bub,30000);
 const base=location.pathname.replace(/[^/]*$/,'');
 window.OneSignalDeferred=window.OneSignalDeferred||[];
-OneSignalDeferred.push(O=>O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}}));
 const inst=$('#inst'),bell=$('#bell');
 const yaInstalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
-const revisarAvisos=()=>{if('Notification'in window&&Notification.permission==='granted')bell.hidden=true};
+let oneSignalListo=false;
+function revisarAvisos(O){
+ if(!O||!O.User||!O.User.PushSubscription)return;
+ const sub=O.User.PushSubscription;
+ const activa=!!(sub.optedIn&&sub.id&&sub.token);
+ bell.hidden=activa;
+ bell.dataset.estado=activa?'suscrito':'pendiente';
+}
+OneSignalDeferred.push(async O=>{
+ try{
+  await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});
+  oneSignalListo=true;
+  revisarAvisos(O);
+  O.User.PushSubscription.addEventListener('change',()=>revisarAvisos(O));
+  setTimeout(()=>revisarAvisos(O),1200);
+  setTimeout(()=>revisarAvisos(O),3500);
+ }catch(e){console.error('Error al iniciar OneSignal:',e);bell.hidden=false;bell.dataset.estado='error'}
+});
 if(yaInstalada())inst.hidden=true;
-revisarAvisos();
-if('Notification'in window){addEventListener('focus',revisarAvisos);document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisarAvisos()})}
-$('#bell').onclick=()=>OneSignalDeferred.push(async O=>{try{await O.Notifications.requestPermission();setTimeout(revisarAvisos,500);setTimeout(revisarAvisos,1800)}catch(e){console.warn('No se pudo solicitar permiso de notificaciones',e)}});
+$('#bell').onclick=()=>OneSignalDeferred.push(async O=>{
+ try{
+  if(!oneSignalListo){await O.init({appId:C.oneSignalAppId,serviceWorkerPath:base+'OneSignalSDKWorker.js',serviceWorkerParam:{scope:base}});oneSignalListo=true}
+  await O.Notifications.requestPermission();
+  if('Notification'in window&&Notification.permission==='granted')await O.User.PushSubscription.optIn();
+  revisarAvisos(O);
+  setTimeout(()=>revisarAvisos(O),1200);
+  setTimeout(()=>revisarAvisos(O),3500);
+ }catch(e){console.error('No se pudo activar la suscripción de OneSignal:',e);bell.hidden=false}
+});
 let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;inst.hidden=yaInstalada()});
 addEventListener('appinstalled',()=>{inst.hidden=true;ip=null});
 inst.onclick=()=>{if(ip){ip.prompt();ip.userChoice.then(r=>{if(r.outcome==='accepted'){inst.hidden=true;ip=null}});return}$('#sh').innerHTML='<h2>🖥️ Añádeme a tu pantalla principal</h2><p class="sm" style="font-size:14px;line-height:1.6;margin-bottom:12px">1. Toca los <b>3 puntos ⋮</b> de tu navegador (en iPhone, el botón <b>Compartir</b>).<br>2. Elige <b>"Añadir a pantalla de inicio"</b>.<br>3. Toca <b>Añadir</b>. Así abrirás el catálogo con un toque.</p><button class="btn" id="cl">Entendido</button>';ov(1)};
