@@ -7,6 +7,7 @@ window.CONFIG = {
   sheetId: "1Sx-vyhqTJKcNEs6nHqrlLoQ59Dle3zF6jKgg-KJnSXk",
   hojaMarcas: "Marcas",
   hojaProductos: "Productos",
+  gidClientes: 591665051,
 
   /* WhatsApp: lada del país + número, sin espacios ni signos (52 = México) */
   whatsapp: "525665470369",
