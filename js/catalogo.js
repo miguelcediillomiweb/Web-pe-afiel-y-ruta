@@ -50,7 +50,7 @@ function welcome(){
  ['businessName','businessColonia'].forEach(id=>w.querySelector('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')w.querySelector('#saveBusiness').click()}));
 }
 
-welcome();
+// El registro y la tarjeta del cliente se gestionan en js/cliente.js.
 
 const msn=a=>`<div class="mas">${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>`;
 const K={};
@@ -103,7 +103,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){(function go(){if(!pz
 setInterval(()=>{const k=$('#tk');if(!k)return;const n=k.children.length-1;ti++;k.style.transform=`translateY(-${ti*150}px)`;if(ti>=n)setTimeout(()=>{k.style.transition='none';k.style.transform='none';void k.offsetHeight;k.style.transition='';ti=0},650)},3000);
 setInterval(()=>{const c=$('#cd');if(!c)return;const s=Math.floor((FIN-Date.now())/1e3);if(s<=0){const t=$('#tc');t&&t.remove();return}const p=n=>String(n).padStart(2,'0'),d=Math.floor(s/86400);c.innerHTML=`${d?`<i>${d}d</i>`:''}<i>${p(Math.floor(s%86400/3600))}</i>:<i>${p(Math.floor(s%3600/60))}</i>:<i>${p(s%60)}</i>`},1000);
 const B=$('#ban');if(C.anuncios.length){B.innerHTML=C.anuncios.map(a=>`<img src="${C.carpetaAnuncios+encodeURI(a)}" alt="Producto tendencia" onerror="this.remove()">`).join('');setInterval(()=>{B.scrollLeft+B.clientWidth>=B.scrollWidth-5?B.scrollTo({left:0,behavior:'smooth'}):B.scrollBy({left:200,behavior:'smooth'})},4000)}else B.hidden=true;
-const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡${t}${biz?`, ${esc(biz)}`:''}!</b>`};gr();setInterval(gr,60000);
+const gr=()=>{const h=new Date().getHours(),[t,e,c]=h>=5&&h<12?['Buenos días','☀️','sun']:h>=12&&h<19?['Buenas tardes','🌤️','moon']:['Buenas noches','🌙','moon'];const nombre=window.CLIENTE?.nombre||biz;$('#hi').innerHTML=`<span class="em ${c}">${e}</span><b>¡${t}${nombre?`, ${esc(nombre)}`:''}!</b>`};window.saludar=gr;window.actualizarNombreCliente=n=>{biz=n||'';gr()};gr();setInterval(gr,60000);
 const tk=()=>{$('#clk').textContent=new Date().toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})};tk();setInterval(tk,1000);
 const bub=()=>{const b=$('#bub');b.innerHTML=`<img class="robotcito" src="img/robot%20red%20bull.webp" alt="Robotcito"><span>${biz?`¿Tienes alguna duda, ${esc(biz)}? Envíame un mensaje por WhatsApp 💬`:'¿Tienes alguna duda? Envíame un mensaje por WhatsApp 💬'}</span>`;b.hidden=false;$('#nav button[data-n="w"]').classList.add('wa-attention');setTimeout(()=>{b.hidden=true;$('#nav button[data-n="w"]').classList.remove('wa-attention')},7000)};
 setInterval(bub,30000);
