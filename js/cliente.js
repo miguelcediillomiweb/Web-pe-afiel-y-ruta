@@ -26,7 +26,7 @@ st.textContent=`
 document.head.appendChild(st);
 const ok=v=>/^(s[ií]|x|1|true)$/i.test(String(v||'').trim());
 const eq=(a,b)=>{a=String(a??'').trim();b=String(b??'').trim();return !!a&&(a===b||(!isNaN(a)&&!isNaN(b)&&Number(a)===Number(b)))};
-const csv=t=>{const out=[];let f='',row=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\\r')f+=c}row.push(f);out.push(row);return out};
+const csv=t=>{const out=[];let f='',row=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}row.push(f);out.push(row);return out};
 async function leer(g){
  const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&gid=${g}`,{cache:'no-store'});
  if(!r.ok)throw new Error('No se pudo consultar Google Sheets');
