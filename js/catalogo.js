@@ -18,39 +18,13 @@ try{const guardado=JSON.parse(localStorage.getItem('ruta5105_cliente_oro')||'nul
 function guardarCliente(){try{localStorage.setItem('ruta5105_cliente_oro',JSON.stringify(cliente));localStorage.setItem('ruta5105_negocio',cliente.nombre)}catch(e){}}
 function welcome(){
  const w=document.createElement('div');w.id='welcome';
- w.innerHTML=[
- '<div class="welcome-card"><div class="welcome-loading"><div class="led-circles"><div class="led-unit led-blue"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p25" cx="32" cy="32" r="26" pathLength="100"/></svg><b>25%</b></div><div class="led-unit led-red"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p50" cx="32" cy="32" r="26" pathLength="100"/></svg><b>50%</b></div><div class="led-unit led-green"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p75" cx="32" cy="32" r="26" pathLength="100"/></svg><b>75%</b></div><div class="led-unit led-purple"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p100" cx="32" cy="32" r="26" pathLength="100"/></svg><b>100%</b></div></div><div class="led-finish"><div class="led-rainbow"></div><b>100%</b></div><h2>Cargando catálogo Peñafiel</h2><p>GRUPO PEÑAFIEL · RUTA 5105</p></div>',
- '<div class="welcome-form" hidden><div class="oro-brand"><img src="img/grupo%20penafiel.png" alt="Grupo Peñafiel"><span>PROGRAMA DE ATENCIÓN PREFERENTE</span></div>',
- '<h2>¡Te damos la bienvenida! 👋</h2><p>Para brindarte una mejor atención, indícanos el nombre y la dirección de tu negocio.</p>',
- '<label for="businessName">Nombre de tu negocio</label><input id="businessName" maxlength="60" autocomplete="organization" placeholder="Escribe el nombre de tu negocio" value="'+esc(cliente.nombre)+'">',
- '<label for="businessColonia">Dirección de tu negocio</label><input id="businessColonia" maxlength="120" autocomplete="street-address" placeholder="Calle, número y colonia" value="'+esc(cliente.direccion)+'">',
- '<button id="saveBusiness">CONTINUAR</button><small>Tus datos quedarán guardados en este dispositivo.</small></div>',
- '<div class="oro-result" hidden><div class="oro-card"><div class="oro-card-top"><img src="img/grupo%20penafiel.png" alt="Grupo Peñafiel"><span>CLIENTE ORO</span></div>',
- '<div class="oro-kicker">GRUPO PEÑAFIEL · CLIENTE PREFERENTE</div><div class="oro-name" id="oroName"></div><div class="oro-colonia" id="oroColonia"></div>',
- '<div class="oro-card-bottom"><div><small>MIEMBRO DESDE</small><b id="oroDate"></b></div><img src="img/volcan.png" alt=""></div></div>',
- '<h2>¡Ya eres Cliente Oro! ✨</h2><p>Gracias por formar parte de Grupo Peñafiel.</p><button id="enterCatalog">ENTRAR A MI CATÁLOGO</button></div></div>'
- ].join('');
+ w.innerHTML='<div class="welcome-card"><div class="welcome-loading"><div class="led-circles"><div class="led-unit led-blue"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p25" cx="32" cy="32" r="26" pathLength="100"/></svg><b>25%</b></div><div class="led-unit led-red"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p50" cx="32" cy="32" r="26" pathLength="100"/></svg><b>50%</b></div><div class="led-unit led-green"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p75" cx="32" cy="32" r="26" pathLength="100"/></svg><b>75%</b></div><div class="led-unit led-purple"><svg viewBox="0 0 64 64"><circle class="led-track" cx="32" cy="32" r="26"/><circle class="led-progress led-p100" cx="32" cy="32" r="26" pathLength="100"/></svg><b>100%</b></div></div><div class="led-finish"><div class="led-rainbow"></div><b>100%</b></div><h2>Cargando catálogo Peñafiel</h2><p>GRUPO PEÑAFIEL · RUTA 5105</p></div></div>';
  document.body.appendChild(w);
- const form=w.querySelector('.welcome-form'),loading=w.querySelector('.welcome-loading'),result=w.querySelector('.oro-result');
- const entrar=()=>{w.classList.add('out');setTimeout(()=>{w.remove();gr()},450)};
- const completo=!!(cliente.nombre&&cliente.direccion&&cliente.desde);
- if(completo){setTimeout(entrar,6000)}
- else{setTimeout(()=>{loading.hidden=true;form.hidden=false;w.querySelector('#businessName').focus()},6000)}
- w.addEventListener('click',e=>{
-  if(e.target.id==='saveBusiness'){
-   const nombre=w.querySelector('#businessName').value.trim(),direccion=w.querySelector('#businessColonia').value.trim();
-   if(!nombre){w.querySelector('#businessName').focus();return}
-   if(!direccion){w.querySelector('#businessColonia').focus();return}
-   cliente={nombre,direccion,desde:cliente.desde||new Date().toISOString()};biz=nombre;guardarCliente();
-   w.querySelector('#oroName').textContent=nombre;w.querySelector('#oroColonia').textContent=direccion;w.querySelector('#oroDate').textContent=fechaMiembro(cliente.desde);
-   form.hidden=true;result.hidden=false;
-  }
-  if(e.target.id==='enterCatalog')entrar();
- });
- ['businessName','businessColonia'].forEach(id=>w.querySelector('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter')w.querySelector('#saveBusiness').click()}));
+ setTimeout(()=>{w.classList.add('out');setTimeout(()=>{w.remove();window.dispatchEvent(new Event('ruta5105:welcome-finished'))},450)},6000);
 }
 
 // El registro y la tarjeta del cliente se gestionan en js/cliente.js.
+welcome();
 
 const msn=a=>`<div class="mas">${a.map((p,i)=>card(p,i,a.length%2==1&&i==a.length-1)).join('')}</div>`;
 const K={};
