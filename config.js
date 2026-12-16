@@ -8,6 +8,8 @@ window.CONFIG = {
   hojaMarcas: "Marcas",
   hojaProductos: "Productos",
   gidClientes: 591665051,
+  gidConfirmar: 1992807902,
+  urlRegistro: "https://script.google.com/macros/s/AKfycbwibvYy_DqgEC3AGSCMcVi8_TD0_7KsBmaLW6UT0T602PHT-QMDHfuWRHX2vnQ02kDY/exec",
 
   /* WhatsApp: lada del país + número, sin espacios ni signos (52 = México) */
   whatsapp: "525665470369",
