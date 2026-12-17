@@ -1,4 +1,4 @@
-(()=> {
+(()=>{
 'use strict';
 const $=s=>document.querySelector(s),C=window.CONFIG||{};
 const URL_REG=C.urlRegistro||'https://script.google.com/macros/s/AKfycbwibvYy_DqgEC3AGSCMcVi8_TD0_7KsBmaLW6UT0T602PHT-QMDHfuWRHX2vnQ02kDY/exec';
@@ -6,13 +6,11 @@ const GID_CLI=C.gidClientes||591665051,GID_CONF=C.gidConfirmar||1992807902;
 const st=document.createElement('style');
 st.textContent=`
 #reg{position:fixed;inset:0;z-index:10000;background:linear-gradient(160deg,#1a8fd6,#0e4f86);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
-#reg .bx{background:#fff;border-radius:18px;padding:22px;width:100%;max-width:420px;box-shadow:0 10px 40px #0005}
-#reg h2{margin:0 0 6px;font-size:22px;color:#153b58}
-#reg p{margin:5px 0 12px;color:#667585;font-size:14px;line-height:1.5}
-#reg input{width:100%;box-sizing:border-box;border:1.5px solid #dbe4ec;border-radius:10px;padding:12px;font:inherit;margin:0 0 10px}
-#reg button{width:100%;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;margin-top:8px;background:#1a8fd6;color:#fff}
-#reg button.s{background:#e8f4fc;color:#0e6aa8}
-#reg button:disabled{opacity:.6}
+#reg .bx{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:420px;box-shadow:0 10px 40px #0005}
+#reg h2{margin:0 0 4px;font-size:22px;color:#153b58}#reg p{margin:4px 0 12px;color:#667585;font-size:14px;line-height:1.45}
+#reg input{width:100%;box-sizing:border-box;border:1.5px solid #dbe4ec;border-radius:10px;padding:12px;font:inherit;margin-bottom:10px}
+#reg button{width:100%;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;margin-top:8px;background:#1a8fd6;color:#fff}
+#reg button.s{background:#e8f4fc;color:#0e6aa8}#reg button:disabled{opacity:.6}
 #reg .tarjeta-cliente{background:linear-gradient(135deg,#0e4f86,#1a8fd6 60%,#4cc3ff);color:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0005;position:relative;overflow:hidden}
 #reg .tarjeta-cliente:after{content:'';position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:#ffffff1f}
 #reg .encabezado-tarjeta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;position:relative;z-index:1}
@@ -26,85 +24,28 @@ st.textContent=`
 document.head.appendChild(st);
 const ok=v=>/^(s[ií]|x|1|true)$/i.test(String(v||'').trim());
 const eq=(a,b)=>{a=String(a??'').trim();b=String(b??'').trim();return !!a&&(a===b||(!isNaN(a)&&!isNaN(b)&&Number(a)===Number(b)))};
+const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
 const csv=t=>{const out=[];let f='',row=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}row.push(f);out.push(row);return out};
-async function leer(g){
- const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&gid=${g}`,{cache:'no-store'});
- if(!r.ok)throw new Error('No se pudo consultar Google Sheets');
- const [h,...rows]=csv(await r.text());
- return rows.map(x=>Object.fromEntries(h.map((k,i)=>[String(k||'').trim(),String(x[i]||'').trim()])))
-  .filter(o=>Object.values(o).some(Boolean));
-}
+const ld=async g=>{const r=await fetch(`https://docs.google.com/spreadsheets/d/${C.sheetId}/gviz/tq?tqx=out:csv&gid=${g}`,{cache:'no-store'});if(!r.ok)throw Error('No se pudo consultar Google Sheets');const [h,...rows]=csv(await r.text());return rows.map(x=>Object.fromEntries(h.map((k,i)=>[String(k||'').trim(),String(x[i]||'').trim()]))).filter(o=>Object.values(o).some(Boolean))};
 let CLI=[],CONF=[],poll=null;
-const registro=()=>{try{return JSON.parse(localStorage.getItem('reg')||'null')}catch(e){return null}};
-function box(h){let o=$('#reg');if(!o){o=document.createElement('div');o.id='reg';document.body.appendChild(o)}o.innerHTML='<div class="bx">'+h+'</div>';return o}
-function cerrar(){const o=$('#reg');if(o)o.remove()}
-function tarjeta(c){
- box(`<div class="tarjeta-cliente"><div class="encabezado-tarjeta"><h2>CLIENTE RUTA 5105</h2><span class="estado">CLIENTE REGISTRADO</span></div><div class="datos-cliente">
- <p><strong>SAP:</strong> <span id="sap"></span></p><p><strong>Nombre del cliente:</strong> <span id="nombre"></span></p>
- <p><strong>Días de visita:</strong> <span id="visita"></span></p><p><strong>Días de entrega:</strong> <span id="entrega"></span></p>
- <p><strong>Ubicación:</strong> <span id="ubicacion"></span></p><p><strong>Ruta de reparto:</strong> <span id="ruta"></span></p>
- <p id="pd"><strong>Cliente desde:</strong> <span id="desde"></span></p></div></div><button id="entrar">ENTRAR AL CATÁLOGO</button>`);
- const f=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v||'—'};
- f('sap',c.id);f('nombre',c.nombre);f('visita',c.visita);f('entrega',c.reparto);f('ubicacion',c.dir);f('ruta',c.zona);
- if(c.desde)f('desde',c.desde);else $('#pd')?.remove();
- $('#entrar').onclick=cerrar;
-}
-function pendiente(){
- box('<h2>Registro en revisión ⏳</h2><p>Tu negocio quedó registrado como <b>CLIENTE POR CONFIRMAR</b>. Estamos verificando tus datos. Cuando se asigne tu número SAP, aquí aparecerá tu tarjeta de cliente.</p><button id="entrar">CONTINUAR AL CATÁLOGO</button>');
- $('#entrar').onclick=cerrar;
-}
-function formulario(){
- box(`<h2>¡Bienvenido! 👋</h2><p>Para continuar, registra tu negocio. Revisaremos tus datos antes de activar tu tarjeta de cliente.</p>
- <input id="rn" maxlength="100" autocomplete="organization" placeholder="Nombre de tu negocio">
- <input id="rd" maxlength="180" autocomplete="street-address" placeholder="Dirección: calle, número y colonia">
- <button class="s" id="ub">📍 Obtener ubicación GPS</button><p id="ue" aria-live="polite">Al tocar el botón, tu teléfono solicitará permiso para compartir la ubicación.</p>
- <button id="rs">ENVIAR REGISTRO</button>`);
- let pos=null;
- $('#ub').onclick=()=>{
-  if(!navigator.geolocation){$('#ue').textContent='Este navegador no permite obtener la ubicación.';return}
-  $('#ub').disabled=true;$('#ue').textContent='Solicitando permiso de ubicación…';
-  navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};$('#ue').textContent='✅ Ubicación obtenida correctamente.';$('#ub').textContent='📍 Ubicación lista';$('#ub').disabled=false},
-   ()=>{$('#ue').textContent='No se obtuvo la ubicación. Activa el permiso de ubicación del navegador e inténtalo otra vez.';$('#ub').disabled=false},
-   {enableHighAccuracy:true,timeout:20000,maximumAge:0});
- };
- $('#rs').onclick=async()=>{
-  const negocio=$('#rn').value.trim(),direccion=$('#rd').value.trim();
-  if(!negocio||!direccion||!pos){$('#ue').textContent='Completa el nombre, la dirección y obtén tu ubicación GPS.';return}
-  const token=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()).replace(/[^a-z0-9-]/gi,'');
-  const r={token,nombre:negocio,dir:direccion,lat:pos.lat,lng:pos.lng,fecha:new Date().toISOString()};
-  const b=$('#rs');b.disabled=true;b.textContent='ENVIANDO…';
-  try{
-   // El endpoint existente recibe estos mismos campos; no se modifica el Apps Script actual.
-   await fetch(URL_REG,{method:'POST',mode:'no-cors',body:new URLSearchParams({negocio,direccion,lat:String(pos.lat),lng:String(pos.lng),token,web:''})});
-   localStorage.setItem('reg',JSON.stringify(r));
-   pendiente();iniciarConsulta();
-  }catch(e){b.disabled=false;b.textContent='ENVIAR REGISTRO';$('#ue').textContent='No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'}
- };
-}
-function buscarConfirmacion(){
- const r=registro();if(!r)return null;
- const f=CONF.find(x=>String(x.Token||x.token||'').trim()===r.token);
- if(!f||!ok(f.Activo||f.activo)||!(f.SAP||f.sap))return null;
- const sap=f.SAP||f.sap,c=CLI.find(x=>eq(x.Cliente_ID,sap));
- return {id:sap,nombre:c?.Nombre||f.Negocio||f.negocio||r.nombre,dir:c?.['Dirección']||f.Direccion||f.direccion||r.dir,
-  visita:c?.Dias_visita,reparto:c?.Dias_reparto,desde:c?.Fecha_alta,zona:c?.Zona_reparto};
-}
-async function consultar(){
- try{[CLI,CONF]=await Promise.all([leer(GID_CLI),leer(GID_CONF)]);window.CLIENTES=CLI}
- catch(e){console.warn('No se pudo actualizar la confirmación del registro:',e);return}
- const c=buscarConfirmacion();
- if(c){window.CLIENTE=c;try{localStorage.setItem('ruta5105_negocio',c.nombre)}catch(e){}window.actualizarNombreCliente?.(c.nombre);if($('#reg'))tarjeta(c);if(poll){clearInterval(poll);poll=null}}
- else if(registro()&&$('#reg')&&$('#reg').textContent.includes('Registro en revisión'))pendiente();
-}
+const reg=()=>{try{return JSON.parse(localStorage.getItem('reg')||'null')}catch(e){return null}};
+const box=h=>{let o=$('#reg');if(!o){o=document.createElement('div');o.id='reg';document.body.appendChild(o)}o.innerHTML='<div class="bx">'+h+'</div>';return o};
+const cerrar=()=>{sessionStorage.setItem('vi','1');$('#reg')?.remove()};
+function estado(){const r=reg();if(!r)return null;const f=CONF.find(x=>String(x.Token||'').trim()===r.token);if(f&&/^(no|n|0|false)$/i.test(String(f.Activo||'').trim()))return{off:1};if(f&&ok(f.Activo)&&f.SAP){const c=CLI.find(x=>eq(x.Cliente_ID,f.SAP));return{c:{id:f.SAP,nombre:c?.Nombre||f.Negocio||r.nombre,dir:c?.['Dirección']||f.Direccion||r.direccion,visita:c?.Dias_visita,reparto:c?.Dias_reparto,desde:c?.Fecha_alta,zona:c?.Zona_reparto}}}return{pend:1}}
+const T=`<div class="tarjeta-cliente"><div class="encabezado-tarjeta"><h2>CLIENTE RUTA 5105</h2><span class="estado">CLIENTE REGISTRADO</span></div><div class="datos-cliente"><p><strong>SAP:</strong> <span id="sap"></span></p><p><strong>Nombre del cliente:</strong> <span id="nombre"></span></p><p><strong>Días de visita:</strong> <span id="visita"></span></p><p><strong>Días de entrega:</strong> <span id="entrega"></span></p><p><strong>Ubicación:</strong> <span id="ubicacion"></span></p><p><strong>Ruta de reparto:</strong> <span id="ruta"></span></p><p id="pd"><strong>Cliente desde:</strong> <span id="desde"></span></p></div></div><button id="en">Entrar al catálogo</button>`;
+function mostrar(c){box(T);const f=(i,v)=>{const e=$('#'+i);if(e)e.textContent=v||'—'};f('sap',c.id);f('nombre',c.nombre);f('visita',c.visita);f('entrega',c.reparto);f('ubicacion',c.dir);f('ruta',c.zona);if(c.desde)f('desde',c.desde);else $('#pd')?.remove();$('#en').onclick=cerrar}
+function pend(){const r=reg()||{};box('<h2>¡Hola, '+String(r.nombre||'bienvenido').replace(/[<>]/g,'')+'! 👋</h2><p>Estamos verificando tus datos ⏳. En cuanto tu registro sea confirmado y se asigne tu número SAP, aquí verás tu tarjeta de cliente.</p><button id="en">Entrar al catálogo</button>');$('#en').onclick=cerrar}
+function baja(){box('<h2>Servicio no disponible</h2><p>Ya no te atendemos desde esta ruta. Tu nuevo asesor se pondrá en contacto contigo. ¡Gracias por tu preferencia! 🙏</p>')}
+function form(){box(`<h2 style="color:#153b58">¡Bienvenido! 👋</h2><p>Para continuar, registra tu negocio. Verificaremos tus datos y después recibirás tu tarjeta de cliente.</p><div class="tarjeta-cliente"><div class="encabezado-tarjeta"><h2>CLIENTE RUTA 5105</h2><span class="estado" style="background:#f59e0b">REGISTRO NUEVO</span></div><div class="datos-cliente"><p><strong>Nombre de tu negocio:</strong></p><input id="rn" maxlength="100" placeholder="Ej. Abarrotes Lupita"><p><strong>Dirección de tu negocio:</strong></p><input id="rd" maxlength="180" placeholder="Calle, número y colonia"><p><strong>Ubicación GPS:</strong></p><button class="s" id="ub">📍 Compartir mi ubicación</button><p id="ue" style="margin:6px 0 0">Pulsa el botón para permitir el acceso a tu ubicación.</p><p><strong>SAP:</strong> se asigna al confirmar tu registro</p></div></div><button id="rs">Enviar mi registro</button>`);
+let pos=null;
+$('#ub').onclick=()=>{$('#ue').textContent='Buscando tu ubicación…';if(!navigator.geolocation)return void($('#ue').textContent='Tu navegador no permite ubicación.');navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;if(p.coords.accuracy>150)return void($('#ue').textContent='La ubicación es poco precisa. Activa la ubicación precisa e intenta de nuevo.');const D=CLI.map(x=>dist(la,lo,parseFloat(String(x.Latitud||'').replace(',','.')),parseFloat(String(x.Longitud||'').replace(',','.')))).filter(Number.isFinite);if(D.length&&Math.min(...D)>15000)return void($('#ue').textContent='Tu ubicación está fuera de la zona de reparto. Verifica que estés en tu negocio.');pos={lat:la,lng:lo};$('#ue').textContent='✅ Ubicación lista';$('#ub').textContent='📍 Ubicación compartida'},()=>{$('#ue').textContent='No pudimos obtener tu ubicación. Activa el permiso e intenta de nuevo.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('#rs').onclick=async()=>{const n=$('#rn').value.trim(),direccion=$('#rd').value.trim();if(!n||!direccion||!pos)return void($('#ue').textContent='Escribe el nombre, la dirección y comparte tu ubicación GPS.');const tk=(crypto.randomUUID?crypto.randomUUID():Date.now()+''+Math.random()).replace(/[^a-z0-9]/gi,'');$('#rs').disabled=true;$('#rs').textContent='Enviando…';try{await fetch(URL_REG,{method:'POST',mode:'no-cors',body:new URLSearchParams({negocio:n,direccion,lat:pos.lat,lng:pos.lng,token:tk,web:''})});localStorage.setItem('reg',JSON.stringify({token:tk,nombre:n,direccion,lat:pos.lat,lng:pos.lng,fecha:new Date().toISOString()}));window.CLIENTE={nombre:n};window.saludar&&window.saludar();pend();iniciarConsulta()}catch(e){$('#rs').disabled=false;$('#rs').textContent='Enviar mi registro';$('#ue').textContent='No se pudo enviar. Revisa tu conexión e intenta de nuevo.'}}}
+function nav(s){const b=document.querySelector('[data-n="t"]');if(!b)return;const l=b.querySelector('small');if(s&&s.c){l.textContent='Mi tarjeta';b.classList.add('on')}else{l.textContent=s&&s.pend?'Mi registro':'Mi tarjeta';b.classList.remove('on')}}
+async function consultar(){try{[CLI,CONF]=await Promise.all([ld(GID_CLI),ld(GID_CONF)])}catch(e){console.warn('No se pudo consultar la confirmación:',e);return}const s=estado();nav(s);if(s?.off){if($('#reg'))baja();if(poll){clearInterval(poll);poll=null}return}if(s?.c){window.CLIENTE=s.c;window.saludar&&window.saludar();if($('#reg'))mostrar(s.c);if(poll){clearInterval(poll);poll=null}}else if(reg()&&$('#reg')&&$('#reg').textContent.includes('verificando'))pend()}
 function iniciarConsulta(){consultar();if(!poll)poll=setInterval(consultar,20000)}
-async function iniciar(){
- const r=registro();
- if(!r){formulario();return}
- pendiente();await consultar();iniciarConsulta();
-}
-window.miTarjeta=()=>{const c=buscarConfirmacion();if(c)tarjeta(c);else if(registro())pendiente();else formulario()};
+window.miTarjeta=()=>{const s=estado();if(s?.off)baja();else if(s?.c)mostrar(s.c);else if(s)pend();else form()};
+let iniciado=false;function iniciar(){if(iniciado)return;iniciado=true;const s=estado();nav(s);if(s?.off)return baja();if(s?.c){window.CLIENTE=s.c;window.saludar&&window.saludar();if(!sessionStorage.getItem('vi'))mostrar(s.c)}else if(reg()){window.CLIENTE={nombre:reg().nombre};window.saludar&&window.saludar();if(!sessionStorage.getItem('vi'))pend();iniciarConsulta()}else form()}
 window.addEventListener('ruta5105:welcome-finished',iniciar,{once:true});
-// Respaldo si el evento de bienvenida no se dispara por algún problema de carga.
-setTimeout(()=>{if(!$('#welcome')&&!$('#reg'))iniciar()},7500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&registro())consultar()});
+setTimeout(()=>{if(!iniciado&&!$('#welcome'))iniciar()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&reg())consultar()});
 })();
